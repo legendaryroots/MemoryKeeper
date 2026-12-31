@@ -1,0 +1,173 @@
+created: 20251129174157089
+tags: $:/tags/mk $:/tags/Macro
+title: $:/plugins/cls/mk/relationship/macros
+modified: 20261002175826224
+module-type: macro
+description: Needed for pedigree and relationship views/reports
+
+\define showno(spouse)
+<span style="color: red">Person <span style="font-weight: bold !important;"><<ot>></span> has spouse <span style="font-weight: bold !important;">{{!!title}}</span> identified, but found [[$spouse$]] without <span style="font-weight: bold !important;"><<ot>></span> identified as a spouse.</span><br/>
+<$vars title={{!!title}}>
+<$set name="spouse" value=<<ot>> >
+<$button class=mk-ro tooltip="Update spouse field for $spouse$" actions=<<appendfieldaction>>>
+{{$:/core/images/link}} Update <span style="font-weight:bold">$spouse$</span> to reference <span style="font-weight:bold"><<ot>></span> as a spouse
+</$button></$set></$vars><br/><br/>
+\end
+
+\define nospouse(spouse)
+<span style="color: red">Person <span style="font-weight: bold !important;">{{!!title}}</span> has spouse <span style="font-weight: bold !important;"><<slist>></span> identified, but [[$spouse$]] tiddler was not found.</span><br/>
+<$vars title=<<slist>>>
+<$set name="tags" value="person">
+<$set name="spouse" value={{!!title}}>
+<$button class=mk-ro tooltip="Create spouse" actions=<<relationactions>>>
+{{$:/core/images/new-button}} create spouse <span style="font-weight:bold"><<slist>></span>
+</$button></$set></$set></$vars><br><br/>
+\end
+
+\define set-tags() $(tags)$
+\define set-spouse() [[$(spouse)$]]
+\define relationactions()
+<$action-sendmessage $message="tm-new-tiddler" title=<<title>> tags=<<set-tags>> spouse=<<set-spouse>> />
+\end
+
+\define appendfieldaction()
+<$action-listops $tiddler=<<title>> $field="spouse" $subfilter=<<set-spouse>>/>
+\end
+
+\define showsearchicon(icon)
+<span class="searchicon">{{||$:/core/ui/TiddlerIcon}}</span>
+\end
+
+\define showsheeticon(icon)
+<span class="groupview">{{||$:/core/ui/TiddlerIcon}}</span>
+\end
+
+\define prog(title)
+<$reveal text={{$:/config/cls/collection!!hideresearchscore}} default="hide" type=nomatch><$set name=pp value=<<getPersonScore """$title$""">>><progress class="pedprogress" title=<<pp>> value=<<pp>> max="100"></progress></$set></$reveal>
+\end
+
+\define addbrackets(string)
+<$button class="tc-btn-invisible tc-tiddlylink"><$action-setfield $tiddler="$:/plugins/cls/mk/export" person1="[[$string$]]" />
+<$reveal tag="div" class="cellname" type="nomatch" state="!!caption" text=""><$macrocall $name="getName" caption={{!!caption}} /></$reveal><$reveal type="match" state="!!caption" text=""><$view field="title"/></$reveal></$button>
+\end
+
+\define showcause(person)
+<$list filter="[tag[death]tag[event]contains:people[$person$]]"><$list filter="[list[!!causeofdeath]]"><div style="max-width: 160px; text-align:left !important"><$view field="title"/></div> </$list></$list> <$macrocall $name=displayageInYears showage={{!!showage}} />
+\end
+
+\define showname(caption)
+<$reveal tag="div" class="cellname" type="nomatch" state="!!caption" text=""><$macrocall $name="getName" caption="$caption$" /></$reveal><$reveal type="match" state="!!caption" text=""><$view field="title"/></$reveal>
+\end
+
+\define showdates(person, caption)
+<$set name="showfulldate" tiddler="$:/config/cls/collection" field="pedigreedate" emptyValue="">
+<$reveal text="" type="match" default=<<showfulldate>>>
+<$set filter="[[$person$]search:caption[(]]" name=useDate>
+<$reveal text=<<useDate>> default="" type=match>(<$list filter="[tag[birth]tag[event]contains:people[$person$]]">{{!!date}}</$list> - <$list filter="[tag[death]tag[event]contains:people[$person$]]">{{!!date}}</$list>)</$reveal><$reveal text=<<useDate>> default="" type=nomatch><$macrocall $name="getSubCaption" caption="$caption$" /></$reveal></$set></$reveal><$reveal text="fulldate" type="match" default=<<showfulldate>>>
+(<$list filter="[tag[birth]tag[event]contains:people[$person$]]">{{!!date}}</$list> - <$list filter="[tag[death]tag[event]contains:people[$person$]]">{{!!date}}</$list>)</$reveal><$reveal text="captiondate" type="match" default=<<showfulldate>>>
+<$macrocall $name="getSubCaption" caption="$caption$" /></$reveal>
+</$set>
+\end
+
+\define cellname()
+<$macrocall $name=showicon icon={{!!icon}}/><$link to=<<currentTiddler>>><$macrocall $name=showname caption={{!!caption}}/></$link>
+\end
+
+\define celldetails()
+<$macrocall $name=showbirthicon person={{!!title}}/><$macrocall $name="prog" title={{!!title}}/>
+<$macrocall $name=showdates person={{!!title}} caption={{!!caption}}/><br/><$macrocall $name=showcause person={{!!title}}/>
+\end
+
+\define pedigree(name)
+<$list filter="[[$name$]]">
+<div class="events" style="overflow-x:auto;">
+  <table class="pedigree" style="min-width:1000px">
+    <tbody>
+      <tr>
+        <th style="width:34%"></th>
+        <th style="width:33%">Parents</th>
+        <th style="width:33%">Grand Parents</th>
+      </tr>
+      <tr class="prow">
+        <td rowspan="4" id="homePerson" class="person line-bottom"><$macrocall $name=showicon icon={{!!icon}}/><$reveal type="nomatch" state="!!caption" text=""><$set name="mytitle" value={{!!title}}><$macrocall $name="addbrackets" string=<<mytitle>> /></$set></$reveal><$reveal tag="div" class="cellname" type="match" state="!!caption" text=""><$view field="title"/></$reveal></td>
+<$list filter={{!!father}}>
+        <td rowspan="2" id="Father" class="person line-bottom"><<cellname>></td>
+<$list filter={{!!father}}>
+        <td id="Grandfather" class="person grand line-bottom"><<cellname>></td>
+</$list></$list>
+        </tr>
+        <tr class="prow">
+<$list filter={{!!father}}>
+<$list filter={{!!father}}>
+        <td class="bio grandDate line-left-down"><<celldetails>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+<$list filter={{!!father}}>
+      <td rowspan="2" class="bio line-left-down"><<celldetails>></td>
+</$list>
+<$list filter={{!!father}}>
+<$list filter={{!!mother}}>
+      <td class="person line-bottom grand line-left-up"><<cellname>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+<$list filter={{!!father}}>
+<$list filter={{!!mother}}>
+      <td class="bio grandDate line-left"><<celldetails>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+      <td rowspan="4" class="bio"><<celldetails>></td>
+<$list filter={{!!mother}}>
+      <td rowspan="2" class="person line-bottom line-left-up"><<cellname>></td>
+</$list>
+<$list filter={{!!mother}}>
+<$list filter={{!!father}}>
+      <td class="person grand line-bottom"><<cellname>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+<$list filter={{!!mother}}>
+<$list filter={{!!father}}>
+      <td class="bio grandDate line-left-down"><<celldetails>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+<$list filter={{!!mother}}>
+      <td rowspan="2" class="bio"><<celldetails>></td>
+</$list>
+<$list filter={{!!mother}}>
+<$list filter={{!!mother}}>
+      <td class="person grand line-bottom line-left-up"><<cellname>></td>
+</$list></$list>
+      </tr>
+      <tr class="prow">
+<$list filter={{!!mother}}>
+<$list filter={{!!mother}}>
+      <td class="bio grandDate line-left"><<celldetails>></td>
+</$list></$list>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</$list>
+\end
+
+\define showmarriage(ospouse)
+<div class="events"><$list filter="
+[tag[person]contains:spouse{!!title}sort[title]]"><$link to=<<currentTiddler>>><$view field='title'/></$link> (<$list filter="""[tag[marriage]tag[event]contains:people{!!title}contains:people[$ospouse$]]"""><$view field='date' /></$list>)<$list filter="""[tag[marriage]tag[event]contains:people{!!title}contains:people[$ospouse$]]"""><$reveal state="!!separated" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;">; <br/>Separated:</span> (<$view field='separated' />)</$reveal><$reveal state="!!legseparated" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;">; <br/>Legally Separated:</span> (<$view field='legseparated' />)</$reveal><$reveal state="!!divorced" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;">; <br/>Divorced:</span> (⚮ <$view field='divorced' />)</$reveal></$list><br/></$list></div>
+\end
+
+\define showsheetmarriage(mspouse,ospouse)
+<div class="events"><$list filter="""[tag[marriage]tag[event]contains:people[$mspouse$]contains:people[$ospouse$]]""">m. <$view field='date' /><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="""[tag[marriage]tag[event]contains:people[$mspouse$]contains:people[$ospouse$]]"""><$reveal state="!!separated" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;"><br/>Separated:</span> <$view field='separated' /></$reveal><$reveal state="!!legseparated" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;"><br/>Legally Separated:</span> <$view field='legseparated' /></$reveal><$reveal state="!!divorced" type="nomatch" text=""><span style="font-weight: bold; color: #71382a;"><br/>Divorced:</span> ⚮ <$view field='divorced' /></$reveal><br/></$list></div>
+\end
+
+\define gsheet(person)
+<$list filter="[[$person$]]"><br/><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} />
+<$list filter="[tag[birth]tag[event]contains:people{!!title}]"><br/>b. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="[tag[death]tag[event]contains:people{!!title}]"><br/>d. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list></$list>
+\end
+
+\define namesheet(person)
+<$list filter="[[$person$]]"><$link to=<<currentTiddler>>><$macrocall $name=showsheeticon icon={{!!icon}}/></$link></$list>
+\end

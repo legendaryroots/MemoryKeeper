@@ -1,0 +1,742 @@
+created: 20260202234526430
+tags: $:/tags/Macro $:/tags/mk
+title: $:/plugins/cls/mk/infobox/macros
+modified: 20261108134848235
+macro-type: macro
+
+\define audioactions()
+<$action-setfield $tiddler="$:/temp/tab/$(tiddler)$" text="$:/tabPersonMedia" />
+<$action-setfield $tiddler="$:/temp/tab/media/$(tiddler)$" text="$:/tabAudio" />
+<$action-sendmessage $message="tm-scroll" selector={{{ [<storyTiddler>slugify[]addprefix[#]addsuffix[-tab-id]] }}} /> />
+\end
+
+\define videoactions()
+<$action-setfield $tiddler="$:/temp/tab/$(tiddler)$" text="$:/tabPersonMedia" />
+<$action-setfield $tiddler="$:/temp/tab/media/$(tiddler)$" text="$:/tabVideos" />
+<$action-sendmessage $message="tm-scroll" selector={{{ [<storyTiddler>slugify[]addprefix[#]addsuffix[-tab-id]] }}} />
+\end
+
+\define orgroleactions(title)
+<$action-sendmessage $message="tm-new-tiddler" title="New organizational role" organization="[[$title$]]" tags="organizational-role" />
+\end
+
+\define eventtoleactions(date,title)
+<$action-sendmessage $message="tm-new-tiddler" title="$date$ - New event role" event="[[$title$]]" tags="event-role" />
+\end
+
+\define audioclip(audio)
+<audio style="width:100%" autobuffer="autobuffer" controls="controls"><source src='$audio$' type='audio/mp3'></audio>
+\end
+
+\define showurl(url)
+[ext[$url$]]
+\end
+
+\define infobox-mm(entity)
+<$list filter="[tag[audio]contains:$entity${!!title}] [tag[video]contains:$entity${!!title}] [tag[youtube]contains:$entity${!!title}] +[limit[1]]" variable=none><center><div class=nobreak style="float:right"><$list filter="[tag[audio]contains:$entity${!!title}] +[limit[1]]"><$list filter="[[Audio]]"><$set name=tiddler value=<<storyTiddler>>><$button actions=<<audioactions>>><$macrocall $name=miscicon tooltip="audio clips" /></$button></$set></$list></$list><$list filter="[tag[video]contains:$entity${!!title}] +[limit[1]]"><$list filter="[[Videos]]"><$set name=tiddler value=<<storyTiddler>>><$button actions=<<videoactions>>><$macrocall $name=miscicon tooltip="video clips" /></$button></$set></$list></$list><$list filter="[tag[youtube]contains:$entity${!!title}] +[limit[1]]"><$list filter="[[YouTube (video)]]"><$set name=tiddler value=<<storyTiddler>>><$button actions=<<videoactions>>><$macrocall $name=miscicon tooltip="youtube clips" /></$button></$set></$list></$list></div></center></$list>
+\end
+
+\define infobox-photomap()
+<$list filter="[is[current]tag[image-map]]"><div class=nobreak><label class=infobox-label>EDIT PHOTO MAP:</label><br/><br/><$list variable=dialogid filter="[all[current]get[created]format:date[0hh0mm0ssXXX]]"><$macrocall $name=mk-dialog id=<<dialogid>> tiddler="$:/plugins/cls/mk/photomap" btn-label="edit photo-map" title="Edit Photo Map<br/>" subtitle={{!!title}} /></$list><hr class=infobox-hr /></div></$list>
+\end
+
+\define infobox-ass()
+<div class=nobreak><<assertion-analysis "info">></div>
+\end
+
+\define infobox-postnote()
+<$reveal text={{!!postnote}} default="" type=nomatch><div class=nobreak><<showtiddlernote "align:center">><div style="display:block; clear:both; page-break-after:always;"></div>
+<hr class=infobox-hr /></div>
+</$reveal>
+\end
+
+\define infobox-plot-person()
+<div class=nobreak><$list filter="[tag[burial]contains:place{!!title}get[people]enlist-input[]limit[1]]" variable=none><label class=infobox-label>PEOPLE:</label><br/><br/><div style="width:100%"><$list filter="[tag[burial]contains:place{!!title}get[people]enlist-input[]sort[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/>
+<$list filter="[tag[burial]contains:place{!!title}get[people]enlist-input[]sort[]]">
+<$link to=<<currentTiddler>>><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-spouses()
+<div class=nobreak><$list filter="[list[!!spouse]limit[1]]" variable=none><label class=infobox-label>SPOUSES:</label><br/><br/>
+<div style="width:100%"><$list filter="[list[!!spouse]sort[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/>
+<$list filter="[list[!!spouse]sort[]]"><$link to=<<currentTiddler>>><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-children()
+<div class=nobreak><$list filter="[tag[person]contains:father{!!title}] [tag[person]contains:mother{!!title}] +[limit[1]]" variable=none><label class=infobox-label>CHILDREN:</label><br/><br/>
+<div style="width:100%"><$list filter="[tag[person]contains:father{!!title}] [tag[person]contains:mother{!!title}] +[sort[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/>
+<$list filter="[tag[person]contains:father{!!title}] [tag[person]contains:mother{!!title}] +[sort[]]">
+<$link to=<<currentTiddler>>><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-derivedclan()
+<div class=nobreak><$set name=pp value=<<currentTiddler>>>
+<$list filter="[<pp>has[tribe]]">
+<$set name=ctn filter="[tag[native-clan]contains:people<pp>count[]]">
+<$reveal text=<<ctn>> default="0" type=match>
+<label class=infobox-label>DERIVED CLAN:</label><br/><br/>
+<$list filter="[<pp>get[tribe]enlist-input[]]">
+<$set name=tt value=<<currentTiddler>>>
+<$list filter="[tag[native-clan]contains:tribe<tt>limit[1]get[lineagetype]]">
+<$reveal text={{!!title}} default="patrillineal" type=match>
+<$list filter="[<pp>paternal[ancestral]contains:tribe<tt>] :map:flat[all[tiddlers]tag[native-clan]contains:people<currentTiddler>] +[is[tiddler]limit[1]]" emptyMessage="No derived clan">
+<div style="width:100%"><$list filter="[is[current]has[image]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list><br/></div>
+<$link to={{!!title}}><$view field='title'/></$link><br/><$set name=clan value={{!!title}}>
+(based on ancestor <$list filter="[<pp>paternal[ancestral]] :map:flat[all[tiddlers]title<clan>get[people]enlist-input[]match<currentTiddler>] +[is[tiddler]limit[1]]"><$link to={{!!title}}><$view field='title'/></$link></$list>)</$set>
+</$list>
+</$reveal>
+<$reveal text={{!!title}} default="matrillineal" type=match>
+<$list filter="[<pp>maternal[ancestral]contains:tribe<tt>] :map:flat[all[tiddlers]tag[native-clan]contains:people<currentTiddler>] +[is[tiddler]limit[1]]" emptyMessage="No derived clan">
+<div style="width:100%"><$list filter="[is[current]has[image]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list><br/></div>
+<$link to={{!!title}}><$view field='title'/></$link><br/><$set name=clan value={{!!title}}>
+(based on ancestor <$list filter="[<pp>maternal[ancestral]] :map:flat[all[tiddlers]title<clan>get[people]enlist-input[]match<currentTiddler>] +[is[tiddler]limit[1]]"><$link to={{!!title}}><$view field='title'/></$link></$list>)</$set>
+</$list>
+</$reveal>
+</$list>
+</$set>
+</$list>
+<hr class=infobox-hr />
+</$reveal>
+</$set>
+</$list>
+</$set></div>
+\end
+
+\define demo(ct, ss, nn)
+<$list filter="[[$ct$]search:accessionid[$ss$]]">
+<$link to="$nn$"><$view tiddler="$nn$" field='title'/></$link><br/>
+</$list>
+\end
+
+\define informant-relationships()
+<div class=nobreak><$list filter="[is[current]get[informant]enlist-input[]limit[1]]" variable=none>
+<$list filter="[tag[source]!has[draft.of]contains:informant<none>get[people]enlist-input[]limit[1]]" variable=namePerson>
+<label class=infobox-label>INFORMANT RELATIONSHIPS:</label><br/><br/><$list filter="[is[current]get[informant]enlist-input[]]" variable=info><<info>>:<br/>
+<$list filter="[tag[source]!has[draft.of]contains:informant<info>get[people]enlist-input[]sort[]]" variable=namePerson><$reveal text=<<info>> default=<<namePerson>> type=nomatch>&nbsp;&nbsp;&nbsp;<$macrocall $name=simpleblood person1=<<info>> person2=<<namePerson>> short="short" /> of <<namePerson>><br/></$reveal></$list></$list><hr class=infobox-hr /></$list></$list></div>
+\end
+
+\define infobox-provenance()
+<div class=nobreak>
+<$set name=ct value={{!!title}}>
+<$list filter="[<currentTiddler>has[accessionid]] [<currentTiddler>get[event]enlist-input[]tag[provenance]] +[limit[1]]" variable=none><label class=infobox-label>PROVENANCE:</label><br/><br/>
+<$list filter="[tag[event]tag[provenance]has[accessionid]]">
+<$set name=ss value={{!!accessionid}}>
+<$macrocall $name=demo ct=<<ct>> ss=<<ss>> nn={{!!title}} />
+</$set>
+</$list>
+<$list filter="[<currentTiddler>get[event]enlist-input[]tag[provenance]]">
+<$link to={{!!title}}><$view field='title'/></$link><br/>
+</$list>
+<$list filter="[tag[event]tag[provenance]contains:object{!!title}]">
+<$link to={{!!title}}><$view field='title'/></$link><br/>
+</$list>
+<hr class=infobox-hr />
+</$list></$set></div>
+\end
+
+\define infobox-fs()
+<div class=nobreak><$list filter={{!!familysearchid}} variable=none><label class=infobox-label>FAMILY SEARCH:</label><br/><br/><$set name=fm filter="[[$:/config/cls/collection]get[familysearch]]" emptyValue="https://www.familysearch.org/tree/person/details/"><$macrocall $name=familysearchorg url=<<fm>> id={{!!familysearchid}} /></$set><hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-anc()
+<div class="nobreak ribbon-box"><$list filter="[is[current]tag[redflag]]"><div class=ribbon style="background-color: red">RED FLAG - BAD RESEARCH</div></$list><$list filter="[is[current]has[ancestryid]has[ancestryaccountid]] [tag[ancestry-person]contains:people{!!title}] +[limit[1]]" variable=none><$set filter={{!!ancestryaccountid}} name=ancestryaccount><label class=infobox-label>ANCESTRY:</label><br/><br/>
+<$set name=an filter="[[$:/config/cls/collection]get[ancestry]else{$:/plugins/cls/mk/collection/configsettings!!ancestry}]"><$list filter="[is[current]has[ancestryid]has[ancestryaccountid]]"><$macrocall $name=ancestrycom url=<<an>> id={{!!ancestryid}} account=<<ancestryaccount>> /><br/><br/></$list>
+<$list filter="[tag[ancestry-person]contains:people{!!title}]"><$list filter={{!!ancestryaccountid}} variable=ancestryaccount><$macrocall $name=ancestrycom url=<<an>> id={{!!ancestryid}} account=<<ancestryaccount>> /></$list><br/><br/></$list></$set>
+<$list filter="[is[current]get[ancestryaccountid]] [tag[ancestry-person]contains:people{!!title}get[ancestryaccountid]] :map:flat[all[tiddlers]tag[person]tag[contact]!has[ancestryid]field:ancestryaccountid<currentTiddler>] +[limit[1]]" variable=non>
+<$reveal text=<<non>> default="" type=nomatch><br/><br/><label class=infobox-label>ANCESTRY USERS:</label><br/><br/>
+<div style="width:100%"><$list filter="[is[current]get[ancestryaccountid]] [tag[ancestry-person]contains:people{!!title}get[ancestryaccountid]] :map:flat[all[tiddlers]tag[person]tag[contact]!has[ancestryid]field:ancestryaccountid<currentTiddler>] +[unqiue[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/><$list filter="[is[current]get[ancestryaccountid]] [tag[ancestry-person]contains:people{!!title}get[ancestryaccountid]] :map:flat[all[tiddlers]tag[person]tag[contact]!has[ancestryid]field:ancestryaccountid<currentTiddler>] +[unique[]]"><$reveal text={{!!ancestryaccountid}} default="" type=nomatch><$link to=<<currentTiddler>>><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /></$link> ({{!!ancestryaccountid}})<br/></$reveal></$list>
+</$reveal></$list>
+<hr class=infobox-hr />
+</$set></$list></div>
+\end
+
+\define infobox-findagrave()
+<div class=nobreak><$list filter={{!!findagraveid}} variable=none><label class=infobox-label>FIND A GRAVE:</label><br/><br/><$set name=fg filter="[[$:/config/cls/collection]get[findagrave]]" emptyValue="https://www.findagrave.com/memorial/"><$macrocall $name=familysearchorg url=<<fg>> id={{!!findagraveid}} /></$set><hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-wikitree()
+<div class=nobreak><$list filter={{!!wikitreeid}} variable=none><label class=infobox-label>WIKITREE:</label><br/><br/><$set name=fm filter="[[$:/config/cls/collection]get[wikitree]]" emptyValue="https://www.wikitree.com/wiki/"><$macrocall $name=familysearchorg url=<<fm>> id={{!!wikitreeid}} /></$set><hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-haplogroups()
+<div class=nobreak><$list filter="[[$:/config/cls/mk/menu/hide]!contains:text[DNA Matches]]" variable=nothing><$list filter="[tag[dna-match]limit[1]]" variable=none><$list filter="[is[current]!tag[female]]" variable=none><label class=infobox-label>PATERNAL HAPLOGROUP:</label><br/><br/><$list filter="[is[current]tag[male]]" variable=none><$set name=haplo filter="[tag[dna-result]tag[source]contains:people{!!title}get[phaplogroup]limit[1]]"><$reveal text=<<haplo>> default="" type="match"><$set name=haplo2 filter="[tag[dna-match]contains:matchperson{!!title}get[phaplogroup]limit[1]]"><$reveal text=<<haplo2>> default="" type="match"><$macrocall $name="pathaplogroup" title={{!!title}} /></$reveal><$reveal text=<<haplo2>> default="" type="nomatch"><$macrocall $name=showlink haplogroup=<<haplo2>> /></$reveal></$set></$reveal><$reveal text=<<haplo>> default="" type="nomatch"><$macrocall $name=showlink haplogroup=<<haplo>> /></$reveal></$set></$list><br/><br/></$list>
+<label class=infobox-label>MATERNAL HAPLOGROUP:</label><br/><br/><$set name=haplo filter="[tag[dna-result]tag[source]contains:people{!!title}get[mhaplogroup]limit[1]]"><$reveal text=<<haplo>> default="" type="match"><$set name=haplo2 filter="[tag[dna-match]contains:matchperson{!!title}get[mhaplogroup]limit[1]]"><$reveal text=<<haplo2>> default="" type="match"><$macrocall $name="mathaplogroup" title={{!!title}} /></$reveal><$reveal text=<<haplo2>> default="" type="nomatch"><$macrocall $name=showlink haplogroup=<<haplo2>> /></$reveal></$set></$reveal><$reveal text=<<haplo>> default="" type="nomatch"><$macrocall $name=showlink haplogroup=<<haplo>> /></$reveal></$set><hr class=infobox-hr /></$list></$list></div>
+\end
+
+\define infobox-score()
+<div class=nobreak><$list filter="[is[current]!tag[contact]]"><$list filter="[[$:/config/cls/collection]!search:hideresearchscore[hide]]" variable=none><label class=infobox-label>RESEARCH SCORE:</label><br/><br/>
+<$set name=thecount filter="[{$:/config/cls/mk/tabs/hide}enlist-input[]contains:title[tabFamily]count[]]"><$reveal text=<<thecount>> default="0" type=match><$macrocall $name="getPersonScore" personname={{!!title}} /></$reveal></$set></$list>
+<hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-relations()
+<div class=nobreak><$list filter="[tag[relation]sort[title]]" variable=rel><label class=infobox-label>RELATIONS:</label><br/><br/><$macrocall $name=relatives rel=<<rel>> /></$list></div>
+<hr class=infobox-hr />
+\end
+
+\define infobox-real(title)
+<div class=nobreak><$set name="p1" value="""[[$title$]]"""><$set name="p2" value={{$:/plugins/cls/mk/export!!proband}}><$macrocall $name="RelationshipCalc" person1name=<<p1>> person2name=<<p2>> short="common"/></$set></$set><div class=nobreak>
+\end
+
+\define infobox-blood()
+<$reveal text={{$:/plugins/cls/mk/export!!proband}} default="" type=nomatch><div class=nobreak>
+<label class=infobox-label>PROBAND BLOOD RELATIONSHIP:</label><br/><br/>
+<$macrocall $name="getReal" title={{!!title}} /> to <$wikify text={{$:/plugins/cls/mk/export!!proband}} name="p1" output="text"><$link to=<<p1>>><$macrocall $name="getName" caption={{{[<p1>get[caption]]}}} title=<<p1>> /></$link></$wikify><br/><br/>
+<label class=infobox-label>COMMON ANCESTOR:</label><br/><br/>
+<$macrocall $name="infobox-real" title={{!!title}} />
+<hr class=infobox-hr /></div></$reveal>
+\end
+
+\define infobox-age()
+<div class=nobreak><$macrocall $name=displayage showage={{!!showage}} label="<label class=infobox-label>AGE:</label><br/><br/>" footer="<hr class=infobox-hr />" /></div>
+\end
+
+\define infobox-birth()
+<div class=nobreak><$list filter="[tag[birth]tag[event]contains:people{!!title}limit[1]]"><div style="float: none; width:300px"><$macrocall $name=showplaceicons event={{!!title}} /></div>
+<label class=infobox-label>BIRTH DATE:</label><br/>
+<$link to={{!!title}}>{{!!date}} {{!!time}} </$link></$list><$list filter="[{!!title}generation[]]">(<$link to={{!!title}}>{{!!title}}</$link>)</$list><br/><br/>
+<$list filter="[tag[birth]tag[event]contains:people{!!title}limit[1]]"><label class=infobox-label>BIRTH PLACE:</label><br/></$list>
+<$list filter="[tag[birth]tag[event]contains:people{!!title}limit[1]]"><$list filter="[<currentTiddler>parentplaces[date]]"><<shownestplaces>></$list></$list><br/>
+<$list filter="[is[current]has[birthorder]]"><label class=infobox-label>BIRTH ORDER:</label><br/>{{!!birthorder}}<br/><br/></$list>
+<$list filter="[tag[birth]tag[event]contains:people{!!title}limit[1]]"><$list filter={{!!father}} variable=fn><strong><$macrocall $name=ageof parent="father" p1={{!!title}} p2=<<fn>> table="no" append=" at birth" /></strong></$list><br/>
+<$list filter={{!!mother}} variable=fn><strong><$macrocall $name=ageof parent="mother" p1={{!!title}} p2=<<fn>> table="no" append=" at birth" /></strong></$list></$list></div>
+\end
+
+\define infobox-death()
+<div class=nobreak><$list filter="[tag[death]tag[event]contains:people{!!title}limit[1]]"><div style="float: none; width:300px"><$macrocall $name=showplaceicons event={{!!title}} /></div>
+<label class=infobox-label>DEATH DATE:</label><br/>
+<$link to={{!!title}}>{{!!date}} {{!!time}}</$link></$list><br/><br/>
+<$list filter="[tag[death]tag[event]contains:people{!!title}limit[1]]">
+<label class=infobox-label>DEATH PLACE:</label><br/>
+<$list filter="[<currentTiddler>parentplaces[date]]"><<shownestplaces>></$list></$list><br/>
+<$list filter="[tag[death]tag[event]contains:people{!!title}limit[1]get[causeofdeath]enlist-input[]limit[1]]" variable=none><label class=infobox-label>CAUSE OF DEATH:</label><br/>
+<$list filter="[tag[death]tag[event]contains:people{!!title}limit[1]get[causeofdeath]enlist-input[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list></$list>
+<$set name=ctn filter="[tag[burial]tag[event]contains:people{!!title}count[]]">
+<$list filter="[tag[burial]tag[event]contains:people{!!title}]" counter="counter"><br/>
+<label class=infobox-label>BURIAL DATE<$reveal text=<<ctn>> default="1" type=nomatch> (<<counter>>)</$reveal>:</label><br/>
+<$link to={{!!title}}>{{!!date}} {{!!time}}</$link><br/><br/>
+<label class=infobox-label>BURIAL PLACE<$reveal text=<<ctn>> default="1" type=nomatch> (<<counter>>)</$reveal>:</label><br/>
+<$list filter="[<currentTiddler>parentplaces[date]]"><<shownestplaces>></$list></$list>
+\end
+
+\define infobox-url()
+<$reveal text={{!!url}} default="" type=nomatch><div class=nobreak>
+<label class=infobox-label>URL:</label><br/><br/>
+<$macrocall $name="showurl" url={{!!url}} />
+<hr class=infobox-hr />
+</div></$reveal>
+\end
+
+\define personicon(tooltip)
+<span class="tview" style="float:none; display: inline" title="$tooltip$"><$link $to="$tooltip$">{{||$:/core/ui/TiddlerIcon}}</$link></span>
+\end
+
+\define miscicon(tooltip)
+<span class="tview" style="float:none; display: inline" title="$tooltip$">{{||$:/core/ui/TiddlerIcon}}</span>
+\end
+
+\define useicon(icon) [img[$icon$]]
+
+\define infobox-image()
+<div class=nobreak><$list filter="[is[current]!has[image]has[icon]]"><span style="display: inline-block; padding-right: 3px;width:100%"><$macrocall $name=useicon icon={{!!icon}} /></span></$list><$list filter="[is[current]has[image]]"><span style="display: inline-block; padding-right: 3px;width:100%"><$macrocall $name=spotlightshow title={{!!title}} caption={{!!caption}} /><$reveal type="nomatch" state="!!photocaption" text=""><div class="photocaption"><$transclude mode="inline" field="photocaption"/></div></$reveal></span><hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-org-role()
+<div class=nobreak>
+<label class=infobox-label>CREATE ORGRANZATION ROLE:</label><br/><br/>
+<$button class=mk-ro><$macrocall $name=orgroleactions title={{!!title}} />{{$:/core/images/new-button}} Organizational Role</$button>
+<hr class=infobox-hr /></div>
+\end
+
+\define infobox-event-role()
+<div class=nobreak><label class=infobox-label>CREATE EVENT ROLE:</label><br/><br/>
+<$button class=mk-ro><$macrocall $name=eventtoleactions date={{!!date}} title={{!!title}} />{{$:/core/images/new-button}} Event Role</$button>
+<hr class=infobox-hr /></div>
+\end
+
+\define infobox-field(label, value, default:"")
+<div class=nobreak><$reveal text="$default$" default="" type=nomatch><label class=infobox-label>$label$:</label><br/><br/>
+<$reveal text="$value$" type="match" default="">$default$</$reveal><$reveal text="$value$" type="nomatch" default="">$value$</$reveal>
+<hr class=infobox-hr />
+</$reveal><$reveal text="$default$" default="" type=match>
+<$reveal text="$value$" default="" type=nomatch>
+<label class=infobox-label>$label$:</label><br/><br/>
+$value$
+<hr class=infobox-hr />
+</$reveal></$reveal></div>
+\end
+
+\define infobox-option(label, value, tagg, field)
+<$reveal text="$value$" default="" type=nomatch><div class=nobreak>
+<label class=infobox-label>$label$:</label><br/><br/>
+<$list filter="[tag[$tagg$]contains:value[$value$]limit[1]]"><$link $to={{!!title}}>{{!!$field$}}</$link></$list>
+<hr class=infobox-hr /></div>
+</$reveal>
+\end
+
+\define infobox-entity(label, field, show:"title")
+<div class=nobreak><$list filter="[list[!!$field$]!tag[provenance]limit[1]]" variable=none><label class=infobox-label>$label$:</label><br/><br/><div style="width:100%"><$list filter="[list[!!$field$]has[image]!tag[provenance]] [list[!!$field$]tag[person]has[icon]] +[unique[]sort[]]"><$list filter="[is[current]tag[person]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list><$list filter="[is[current]!tag[person]]"><span style="display: inline-block; padding-right: 3px; width:45%">{{!!image}}</span></$list></$list></div>
+<$list filter="[list[!!$field$]sort[]]">
+<$link to=<<currentTiddler>>><$view field='$show$'/></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-aka()
+<div class=nobreak><$list filter="[list[!!aka]limit[1]]" variable=none><label class=infobox-label>ALSO KNOWN AS:</label><br/><br/>
+<$list filter="[list[!!aka]sort[]]"><$view field='title'/><br /></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-places()
+<div class=nobreak><$list filter="[list[!!place]limit[1]]" variable=none><$macrocall $name=showplaceicons event={{!!title}} /><label class=infobox-label>PLACES:</label><br/><br/><div style="width:100%"><$list filter="[list[!!place]has[image]sort[]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list><br/></div>
+<$list filter="[<currentTiddler>parentplaces[date]]"><<shownestplaces>></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-sources(type)
+<div class=nobreak><$list filter="[tag[source]contains:$type${!!title}limit[1]]" variable=none><label class=infobox-label>SOURCES:</label><br/><br/><div style="width:100%"><$list filter="[tag[source]contains:$type${!!title}has[image]sort[]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list></div>
+<$list filter="[tag[source]contains:$type${!!title}sort[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-date(label:"DATE")
+<div class=nobreak><$list filter="[is[current]has[date]]" variable=none><label class=infobox-label>DATE:</label><br/><br/>
+<$reveal type="nomatch" state="!!date" text="">{{!!date}}</$reveal><$reveal type="nomatch" state="!!time" text=""> {{!!time}}</$reveal><hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-language() 
+<div class=nobreak><$list filter="[list[!!language]limit[1]]" variable=none><label class=infobox-label>LANGUAGES:</label><br/><br/>
+<$list filter="[list[!!language]sort[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-audio()
+<div class=nobreak><$list filter="[list[!!audios]limit[1]]" variable=none><label class=infobox-label>RECORDINGS:</label><br/><br/>
+<$list filter="[list[!!audios]sort[]]">
+<$macrocall $name=audioclip audio={{!!audio}} /><br/>
+<center><$link to=<<currentTiddler>>><$view field='title'/></$link></center>
+<hr class=infobox-hr />
+</$list></$list></div>
+\end
+
+\define infobox-camera()
+<div class=nobreak><$list filter="[list[!!camera]limit[1]]" variable=none><label class=infobox-label>CAMERA GEAR:</label><br/><br/>
+<div style="width:100%"><$list filter="[list[!!camera]has[image]sort[]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list></div><br/>
+<$list filter="[list[!!camera]sort[]]">
+<$link to=<<currentTiddler>>><$view field='title'/></$link>
+<hr class=infobox-hr />
+</$list></$list></div>
+\end
+
+\define infobox-ref-entity(label, entity, type)
+<div class=nobreak><$list filter="[tag[$entity$]contains:$type${!!title}limit[1]]" variable=none><label class=infobox-label>$label$:</label><br/><br/>
+<div style="width:100%"><$list filter="[tag[$entity$]contains:$type${!!title}has[image]sort[]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list></div><br/>
+<$list filter="[tag[$entity$]contains:$type${!!title}sort[]]">
+<$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-child-org()
+<div class=nobreak><$set name="cevent" filter="[tag[organization]contains:organization{!!title}sort[title]]" value="show" emptyValue="">
+<$reveal text=<<cevent>> type="match" default="show"><label class=infobox-label>MEMBERS OF THIS ORGANIZATION:</label><br/><br/>
+<$set name="timeline" filter="[tag[organization]contains:organization{!!title}sort[title]]" value="show" emptyValue=""><$reveal text=<<timeline>> type="match" default="show"><$vars persontiddler={{!!title}}>
+<div class="events"><$list filter="[tag[organization]contains:organization{!!title}] [tag[organizational-role]contains:organization{!!title}]"><$list filter="[is[current]tag[organization]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list><div style="margin-left: 40px" class="events"><$list filter={{!!people}}><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list></div>
+</$list></div>
+</$vars></$reveal></$set><hr class=infobox-hr /></$reveal></$set></div>
+\end
+
+\define infobox-items() 
+<div class=nobreak><$list filter="[<currentTiddler>backlinks[]] +[limit[1]]" variable=non>
+<label class=infobox-label>RELATED ITEMS:</label><br/><br/>
+<div style="width:100%"><$list filter="[<currentTiddler>backlinks[]has[image]] +[unique[]sort[]]"><span style="display: inline-block; padding-right: 3px;width:45%">{{!!image}}</span></$list><br/></div>
+<$list filter="[<currentTiddler>backlinks[]] +[unique[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-referenced(type)
+<div class=nobreak><$list filter="[contains:$type${!!title}limit[1]]" variable=none><label class=infobox-label>OTHER RELATED ITEMS:</label><br/><br/>
+<div style="width:100%"><$list filter="[contains:$type${!!title}has[image]sort[]] +[get[image]unique[]]"><span style="display: inline-block; padding-right: 3px; width:45%">{{!!title}}</span></$list></div><br/>
+<$list filter="[contains:$type${!!title}sort[]]">
+<$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+<hr class=infobox-hr /></$list></div>
+\end
+
+\define infobox-people()
+<div class=nobreak><$list filter="[list[!!people]limit[1]]" variable=none><label class=infobox-label>PEOPLE:</label><br/><br/>
+<div style="width:100%"><$list filter="[list[!!people]sort[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/>
+<$set name=eventdate value={{!!date}}><$list filter="[list[!!people]sort[]]">
+<$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list></$set>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-people-roles()
+<div class=nobreak><$list filter="[list[!!people]] [tag[event-role]contains:event{!!title}get[people]enlist-input[]] +[limit[1]]" variable=none><label class=infobox-label>PEOPLE:</label><br/><br/>
+<div style="width:100%"><$list filter="[list[!!people]] [tag[event-role]contains:event{!!title}get[people]enlist-input[]] +[sort[]]"><span style="height:44.6px"><$link to={{!!title}} tooltip={{!!caption}}><$macrocall $name=personicon tooltip={{!!caption}} /></$link></span></$list></div><br/>
+
+<$set name=eventdate value={{!!date}}><$set name=eventTitle value={{!!title}}><$list filter="[list[!!people]sort[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><$list filter="[<eventTitle>!tag[birth]]" variable=none><$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]]"><$reveal type="nomatch" default=<<eventdate>> text=""><$reveal type="nomatch" default=<<birthdate>> text=""> (age: <$macrocall $name=getAge birth=<<birthdate>> death=<<eventdate>> />)</$reveal></$reveal></$set></$list><br/></$list><$list filter="[tag[event-role]contains:event{!!title}get[people]enlist-input[]sort[title]] +[unique[]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]]"><$reveal type="nomatch" default=<<eventdate>> text=""><$reveal type="nomatch" default=<<birthdate>> text=""> (age: <$macrocall $name=getAge birth=<<birthdate>> death=<<eventdate>> />)</$reveal></$reveal> - <$list filter="[tag[event-role]contains:event<eventTitle>contains:people{!!title}get[role]enlist-input[]sort[title]]  +[unique[]]"><$list filter="[tag[event-role]contains:event<eventTitle>contains:role{!!title}]" variable=erole><$link to=<<erole>>>{<$view field='title'/>} </$link> </$list></$list><br/></$set></$list></$set></$set>
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-media()
+<div class=nobreak><$reveal state="!!media" type="nomatch" text=""><label class=infobox-label>MEDIA:</label><br/><br/>
+<$reveal state="!!media" type="match" text="physical">physical film<$reveal text={{!!mediatype}} default="" type=nomatch><br/><br/><label class=infobox-label>PHYSICAL FILM:</label><br/><br/>{{!!mediatype}}<br/><br/></$reveal></$reveal><$reveal state="!!media" type="nomatch" text="physical">{{!!media}}</$reveal>
+<hr class=infobox-hr /></$reveal></div>
+\end
+
+\define infobox-lookup() 
+<div class=nobreak><label class=infobox-label>External Lookup:</label><br/><br/>
+<$macrocall $name=showlookup term=<<currentTiddler>> style="" />
+<hr class=infobox-hr /></div>
+\end
+
+\define infobox-rate()
+<div class=nobreak><label class=infobox-label>RATING:</label><br/><br/>
+<<rates>>
+<hr class=infobox-hr /></div>
+\end
+
+\define rates()
+<$reveal state="!!rate" type="match" text="">Research in Progress</$reveal>
+<$reveal state="!!rate" type="match" text="true">Supported</$reveal>
+<$reveal state="!!rate" type="match" text="partially">Partially Supported</$reveal>
+<$reveal state="!!rate" type="match" text="false">Not Supported</$reveal>
+<$reveal state="!!rate" type="match" text="unfounded">Unfounded</$reveal>
+<$reveal state="!!rate" type="match" text="refuted">Refuted</$reveal>
+<$reveal state="!!rate" type="match" text="withdrawn">Withdrawn</$reveal>
+<$reveal state="!!rate" type="match" text="superseded">Superseded</$reveal>
+\end
+
+\define infobox-astate()
+<div class=nobreak><label class=infobox-label>STATE:</label><br/><br/>
+<<astates>>
+<hr class=infobox-hr /></div>
+\end
+
+\define astates()
+<$reveal state="!!state" type="match" text="">Draft</$reveal>
+<$reveal state="!!state" type="match" text="working">Working</$reveal>
+<$reveal state="!!state" type="match" text="peer">Peer Reviewed</$reveal>
+<$reveal state="!!state" type="match" text="hypothesis">Hypothesis</$reveal>
+<$reveal state="!!state" type="match" text="tentative">Tentative Conclusion</$reveal>
+<$reveal state="!!state" type="match" text="probable">Probable Conclusion</$reveal>
+<$reveal state="!!state" type="match" text="supported">Well Supported</$reveal>
+\end
+
+\define infobox-proof()
+<div class=nobreak><label class=infobox-label>PROOF:</label><br/><br/>
+<$reveal state="!!proof" type="match" text="">None</$reveal><$reveal state="!!proof" type="nomatch" text=""><span style="text-transform: capitalize;">{{!!proof}}</span></$reveal><hr class=infobox-hr /></div>
+\end
+
+\define infobox-sourcestate()
+<div class=nobreak><label class=infobox-label>SOURCE STATE:</label><br/><br/>
+<$reveal state="!!sourcestate" type="nomatch" text=""><span style="text-transform: capitalize;">{{!!sourcestate}}</span></$reveal><$reveal state="!!sourcestate" type="match" text="">New</$reveal>
+<hr class=infobox-hr /></div>
+\end
+
+\define infobox-typeofsource()
+<label class=infobox-label>TYPE OF SOURCE:</label><br/><br/>
+<$reveal state="!!type-of-source" type="nomatch" text="">{{!!type-of-source}}</$reveal><$reveal state="!!type-of-source" type="match" text="">Narrative</$reveal>
+<hr class=infobox-hr />
+\end
+
+\define infobox-archive()
+<$reveal text={{!!accessionid}} default="" type=nomatch><div class=nobreak>
+<label class=infobox-label>PERSONAL ARCHIVE</label><br/><br/>
+ACCESSION ID: <br/>{{!!accessionid}}<br/><br/>
+<$reveal text={{!!containerid}} default="" type=nomatch>CONTAINER ID: <br/>{{!!containerid}}<br/><br/></$reveal>
+<$list filter="[{!!accessionid}split[-]butfirst[]butlast[]]"><$list filter="[has[order-no]contains:order-no{!!title}]">ITEM INCLUDED IN:<br/><$link to={{!!title}}>{{!!title}}</$link></$list></$list>
+<hr class=infobox-hr /></div></$reveal>
+\end
+
+\define infobox-typeofinfo()
+<div class=nobreak><label class=infobox-label>TYPE OF INFORMATION:</label><br/><br/>
+<$reveal state="!!type-of-information" type="nomatch" text="">{{!!type-of-information}}</$reveal><$reveal state="!!type-of-information" type="match" text="">Other</$reveal>
+<hr class=infobox-hr /></div>
+\end
+
+\define infobox-classification()
+<div class=nobreak><$list filter="[is[current]has[classification]]" variable=none><label class=infobox-label>CLASSIFICATION:</label><br/><br/>
+{{!!classification}}
+<hr class=infobox-hr />
+</$list></div>
+\end
+
+\define infobox-externalprojects()
+<$reveal text="" type="nomatch" default={{!!extref}}><div class=nobreak>
+<label class=infobox-label>EXTERNAL PROJECTS</label><br/><br/>
+<$list filter="[[ExternalProjects]] +[indexes[]]" variable="thisIndex"><$list filter="[all[current]each:list-item[extref]]"><$reveal text=<<currentTiddler>> default=<<thisIndex>> type=match><$macrocall $name="showexternaltiddler" indexName=<<thisIndex>> tiddler=<<storyTiddler>> /></$reveal></$list></$list>
+<hr class=infobox-hr /></div>
+</$reveal>
+\end
+
+\define infobox-newcitation(type)
+<div class=nobreak><$list filter="[tag[citation]!has[draft.of]contains:$type${!!title}count[]]" variable=ctn><$reveal text=<<ctn>> default="0" type=match>
+<label class=infobox-label>CREATE CITATION:</label><br/><br/>
+<div class=events>
+<$button><$macrocall $name=citactions field="$entity$" title={{!!title}} field="$type$" />{{$:/core/images/new-button}} citation</$button><br/></div></$reveal>
+</$list></div>
+\end
+
+\define infobox-proband()
+<$list filter="[[$:/plugins/cls/mk/export]contains:proband{!!title}]">
+<div class=nobreak>
+<label class=infobox-label>PROBAND</label><br/><br/>
+person under study<br/>
+<hr class=infobox-hr /></div>
+</$list>
+\end
+
+
+\define infobox-options()
+<div class=nobreak><label class=infobox-label>OPTIONS:</label><br/><br/>
+<$checkbox tag="private">private</$checkbox><br/>
+<$checkbox tag="off-road">off-road</$checkbox>
+<hr class=infobox-hr /></div>
+\end
+
+\define infopanel-alliance()
+<$macrocall $name=infobox-field label="FOUNDING DATE" value={{!!foundingdate}} />
+<$macrocall $name=infobox-field label="CLOSING DATE" value={{!!closingdate}} />
+<<infobox-image>>
+<<infobox-people>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-options>>
+<<infobox-newcitation "alliance">>
+\end
+
+\define infopanel-assertion()
+<<infobox-ass>><div style="display:block; clear:both; page-break-after:always;"></div>
+<<infobox-rate>>
+<<infobox-astate>>
+<<infobox-proof>>
+<$macrocall $name=infobox-entity label="AUTHOR" field="author" />
+<<infobox-people>>
+<<infobox-date>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="ALLIANCES" field="alliance" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="OBJECTS" field="object" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-options>>
+<<infobox-newcitation "audio">>
+\end
+
+\define infopanel-clan()
+<<infobox-image>>
+<<infobox-entity "INDIGENOUS NATIONS" "tribe">>
+<$macrocall $name="infobox-field" label="SYMBOL" value={{!!clansymbol}} />
+<$macrocall $name="infobox-field" label="ROLE" value={{!!clanrole}} />
+<$macrocall $name="infobox-field" label="STATUS" value={{!!clanstatus}} default="unknown" />
+<$macrocall $name="infobox-field" label="LINEAGE" value={{!!lineagetype}} default="other" />
+<<infobox-options>>
+\end
+
+\define infopanel-dataset()
+<<infobox-people>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<<infobox-sources "data">>
+<<infobox-options>>
+<<infobox-postnote>>
+<<infobox-newcitation "data">>
+\end
+
+\define infopanel-definition()
+<<infobox-language>>
+<<infobox-audio>>
+<<infobox-items>>
+<<infobox-lookup>>
+<<infobox-newcitation "definition">>
+\end
+
+\define infopanel-evidence()
+<$macrocall $name=infobox-field label="TYPE OF EVIDENCE" value={{!!typeofevidence}} default="direct" />
+<$macrocall $name=infobox-field label="STRENGTH OF EVIDENCE" value={{!!strength}} default="weak" />
+<$macrocall $name=infobox-field label="INFORMATION VALUE" value={{!!infovalue}} default="incomplete" />
+<$macrocall $name=infobox-field label="CONFLICT VALUE" value={{!!conflictvalue}} default="unknown" />
+<<infobox-options>>
+\end
+
+\define infopanel-note()
+<<infobox-date>>
+<<infobox-people>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="ASSERTIONS" field="assertion" />
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="ALLIANCES" field="alliance" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="INDIGENOUS CLANS" field="clan" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="OBJECTS" field="object" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-externalprojects>>
+<<infobox-options>>
+\end
+
+\define infopanel-object()
+<<infobox-classification>>
+<$macrocall $name=infobox-entity label="OWNERS" field="owner" show="caption" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$list filter="[is[current]tag[object]]"><<infobox-referenced "object">></$list>
+<$list filter="[is[current]tag[vehicle]]"><<infobox-referenced "vehicle">></$list>
+<<infobox-items>>
+<<infobox-archive>>
+<<infobox-provenance>>
+<<infobox-options>>
+<$list filter="[is[current]tag[object]]"><<infobox-newcitation "object">></$list>
+<$list filter="[is[current]tag[vehicle]]"><<infobox-newcitation "vehicle">></$list>
+\end
+
+\define infopanel-organization()
+<<infobox-image>>
+<$macrocall $name=infobox-field label="FOUNDING DATE" value={{!!foundingdate}} />
+<$macrocall $name=infobox-field label="CLOSING DATE" value={{!!closingdate}} />
+<<infobox-entity "PARENT ORGANIZATIONS" "organization">>
+<<infobox-child-org>>
+<$macrocall $name=infobox-ref-entity label="ALLIANCES" entity=alliance type="organization" />
+<<infobox-people>>
+<<infobox-places>>
+<<infobox-items>>
+<<infobox-referenced "organization">>
+<<infobox-externalprojects>>
+<<infobox-options>>
+<<infobox-org-role>>
+<<infobox-newcitation "organization">>
+\end
+
+\define infopanel-tribe()
+<<infobox-image>>
+<<infobox-aka>>
+<$macrocall $name=infobox-field label="NATION TYPE" value={{!!nationtype}} />
+<$macrocall $name=infobox-entity label="LANGUAGES" field="language" />
+<$macrocall $name=infobox-field label="PHONE" value={{!!phone}} />
+<<infobox-ref-entity "ALLIANCES" "alliance" "tribe">>
+<<infobox-ref-entity "INDIGENOUS CLANS" "native-clan" "tribe">>
+<$macrocall $name=infobox-entity label="MEMBER OF THESE NATIONS" field="tribe" />
+<<infobox-ref-entity "MEMBERS OF THIS NATION" "native-nation" "tribe">>
+<$macrocall $name="infobox-field" label="LINEAGE" value={{!!lineagetype}} default="other" />
+<<infobox-externalprojects>>
+<<infobox-options>>
+\end
+
+\define infopanel-person()
+<<infobox-mm "people">>
+<<infobox-proband>>
+<<infobox-age>>
+<<infobox-entity "INDIGENOUS NATIONS" "tribe">>
+<<infobox-ref-entity "INDIGENOUS CLANS" "native-clan" "people">>
+<<infobox-derivedclan>>
+<<infobox-language>>
+<<infobox-entity "OCCUPATIONS" "occupations">>
+<<infobox-spouses>>
+<<infobox-children>>
+<<infobox-entity "OBJECTS OWNDED" "object">>
+<<infobox-entity "VEHICLES OWNED" "vehicle">>
+<<infobox-ref-entity "CREW MEMBERS" "vehicle" "crew">>
+<<infobox-entity "ORGANIZATIONS" "organization">>
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<<infobox-externalprojects>>
+<$macrocall $name=infobox-field label="BLOOD TYPE" value={{!!bloodtype}} />
+<<infobox-blood>>
+<<infobox-haplogroups>>
+<<infobox-score>>
+<<infobox-anc>>
+<<infobox-fs>>
+<<infobox-findagrave>>
+<<infobox-wikitree>>
+<<infobox-ref-entity "OWNER OF" "object" "owner">>
+<<infobox-postnote>>
+<<infobox-options>>
+\end
+
+\define infopanel-audio()
+<<infobox-people>>
+<<infobox-date>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="ALLIANCES" field="alliance" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="OBJECTS" field="object" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-options>>
+<<infobox-newcitation "audio">>
+\end
+
+\define infopanel-video()
+<<infobox-date>>
+<<infobox-people>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="ALLIANCES" field="alliance" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="OBJECTS" field="object" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-options>>
+<<infobox-newcitation "video">>
+\end
+
+\define infopanel-youtube()
+<<infobox-people>>
+<<infobox-places>>
+<$macrocall $name=infobox-entity label="EVENTS" field="event" />
+<$macrocall $name=infobox-entity label="ALLIANCES" field="alliance" />
+<$macrocall $name=infobox-entity label="INDIGENOUS NATIONS" field="tribe" />
+<$macrocall $name=infobox-entity label="ORGANIZATIONS" field="organization" />
+<$macrocall $name=infobox-entity label="SOURCES" field="source" />
+<$macrocall $name=infobox-entity label="EVIDENCE" field="evidence" />
+<$macrocall $name=infobox-entity label="PROJECTS" field="project" />
+<$macrocall $name=infobox-entity label="TASKS" field="todo" />
+<$macrocall $name=infobox-entity label="OBJECTS" field="object" />
+<$macrocall $name=infobox-entity label="RESOURCES" field="resource" />
+<<infobox-options>>
+\end

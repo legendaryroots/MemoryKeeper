@@ -1,0 +1,31 @@
+--- $:/plugins/cls/mk/macros (before)
++++ $:/plugins/cls/mk/macros (after)
+@@ -798,7 +798,7 @@
+ 
+ \define xtree(root, ctn:"0")
+ <$reveal type="lt" default="$ctn$" text="30">
+-<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link></summary>
++<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link> <$macrocall $name=displayage showage={{!!showage}} /></summary>
+ <div class="outer">
+ <$list filter="[enlist{$root$!!father}]">
+ <$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+@@ -822,7 +822,7 @@
+ 
+ \define ytree(root, ctn:"0")
+ <$reveal type="lt" default="$ctn$" text="30">
+-<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link></summary>
++<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link> <$macrocall $name=displayage showage={{!!showage}} /></summary>
+ <div class="outer">
+ <$list filter="[is[current]tag[male]]">
+ <$list filter="[tag[person]contains:father[$root$]]">
+--- $:/plugins/cls/mk/relationship/macros (before)
++++ $:/plugins/cls/mk/relationship/macros (after)
+@@ -45,7 +45,7 @@
+ \end
+ 
+ \define showcause(person)
+-<$list filter="[tag[death]tag[event]contains:people[$person$]]"><$list filter="[list[!!causeofdeath]]"><div style="max-width: 160px; text-align:left !important"><$view field="title"/></div> </$list></$list> <<displayageInYears>>
++<$list filter="[tag[death]tag[event]contains:people[$person$]]"><$list filter="[list[!!causeofdeath]]"><div style="max-width: 160px; text-align:left !important"><$view field="title"/></div> </$list></$list> <$macrocall $name=displayageInYears showage={{!!showage}} />
+ \end
+ 
+ \define showname(caption)

@@ -1,0 +1,898 @@
+created: 20211121222040584
+tags: $:/tags/Macro $:/tags/mk
+title: $:/plugins/cls/mk/macros
+modified: 20261101203423900
+module-type: macro
+tmap.id: e84122ff-7221-46c1-9c6a-b45452565569
+description: General Memory Keeper Macros
+
+\whitespace trim
+
+\define maptag(tagg)
+<$set name="sites" filter="[tag[$tagg$]!has[draft.of]each:list-item[place]has[point]]" value="show" emptyValue=""><$reveal text=<<sites>> type="match" default="show"><$refresh><$macrocall $name=showleaflet filter="[tag[$tagg$]!has[draft.of]each:list-item[place]has[point]]" /><br/></$refresh></$reveal></$set>
+\end
+
+\define wikify-description()
+<$reveal text="" default={{!!description}} type=nomatch><$wikify name=desctext text={{!!description}} output=html><<desctext>></$wikify><br/></$reveal>
+\end
+
+\define listTabs(tabsList, default, state:"", explicitState:"")
+<$reveal type="match" default="List" text={{$:/plugins/cls/mk/css!!dataview}} ><$refresh>
+<$list filter="$tabsList$ +[!tag[$:/tags/hideListtab]]" variable=atab><$list filter="[<atab>!tag[$:/tags/hideListtitle]has[caption]]"><br/><br/>
+<h3>{{!!caption}}</h3></$list>
+<$transclude tiddler=<<atab>> />
+</$list></$refresh></$reveal>
+<$reveal type="match" default="Tabs" text={{$:/plugins/cls/mk/css!!dataview}} >
+<$macrocall $name=tabs tabsList="$tabsList$" default="$default$" state="$state$" explicitState="$explicitState$" />
+</$reveal>
+\end
+
+\define showcontentlink(tiddler)
+<h3>[[Contents|$tiddler$]]</h3>
+\end
+
+\define showpagenumber(title, doc)
+<$macrocall $name="showbutton" pdfdoc="$doc$" pageno="$title$" title={{$doc$##$title$}} />
+\end
+
+\define showpdftoc(doc)
+<$list filter="[[$doc$]indexes[]]"><$macrocall $name="showpagenumber" title={{!!title}} doc="$doc$" /></$list>
+\end
+
+\define showPDF(pdf, page, ver:"0")
+<object data="$pdf$?v=$ver$#page=$page$" width="100%" style="height:85vh"></object>
+\end
+
+\define showField(field)
+<$macrocall $name="showPDF" pdf={{!!pdf}} page={{$:/temp/cls/mk/documentpages!!$field$}} ver={{!!modified}} />
+\end
+
+\define showaddbutton(pdftitle)
+<$set filter="[tag[toc-pdf]search:title[$pdftitle$]]" name="results"><$reveal state=<<results>> type="match" text=""><div style="padding-top:5px; float:right;"><$button class=mk-ro><$action-sendmessage $message="tm-new-tiddler" title={{!!pdftitle}} tags="toc-pdf" text="001:Title" type="application/x-tiddler-dictionary" />Add Table of Contents for PDF</$button></div><br/><br/></$reveal></$set>
+\end
+
+\define showpdffield()
+<$reveal type="nomatch" state="!!pdf" text=""><div class=riz><table class="cls" style="width:100%;"><tr><td style="width:25%;font-size:11px"><div style="height: 85vh; overflow-y: auto;"><$macrocall $name="showcontentlink" tiddler={{!!pdftitle}} /><$macrocall $name="showpdftoc" doc={{!!pdftitle}} /><br/><br/><a href={{!!pdf}} target="_blank">Open document on a new tab</a><br/></div></td><td><$macrocall $name="showField" field={{!!pdftitle}} /></td></tr></table></div><$reveal state="!!pdftitle" type="nomatch" text=""><$macrocall $name="showaddbutton" pdftitle={{!!pdftitle}} /></$reveal></$reveal>
+<$macrocall $name=spotlightshow title={{!!title}} caption={{!!caption}} ribbon={{!!ribbon}}/>
+<$reveal type="nomatch" state="!!photocaption" text=""><div class="photocaption"><$transclude mode="inline" field="photocaption"/></div></$reveal>
+\end
+
+\define notimsg(pri:"1", msg:"")
+<div style="font-size:10px">$msg$ <span class={{{ [[tc-btn-invisible py-priority-$pri$]] }}}>{{$:/images/flag}}</span></div>
+\end
+
+\define show-filter-count(filter)
+<$button class="tc-btn-invisible">
+<$action-setfield $tiddler="$:/temp/advancedsearch" $value="""$filter$"""/>
+<$action-setfield $tiddler="$:/temp/advancedsearch/input" $value="""$filter$"""/>
+<$action-setfield $tiddler="$:/temp/advancedsearch/refresh" text="yes"/>
+<$action-setfield $tiddler="$:/state/tab--1498284803" $value="$:/core/ui/AdvancedSearch/Filter"/>
+<$action-navigate $to="$:/AdvancedSearch"/>
+<$action-sendmessage $message="tm-focus-selector" $param=".tc-advanced-search input"/>
+''<$count filter="""$filter$"""/>''
+{{$:/core/images/advanced-search-button}}
+</$button>
+\end
+
+\define taglist(tagg)
+<$list filter="$tagg$ +[sort[]]"><$macrocall $name=tag-pill tag={{!!title}}/> </$list>
+\end
+
+\define tagbuttons(tagg, value)
+<$button>Set place-type as {{!!caption}}<$list filter="$tagg$ :map:flat[all[tiddlers]tag[place]tag<currentTiddler>] +[flat[]]">
+<$action-setfield place-type="$value$" /></$list><$action-setfield $tiddler="$:/plugins/cls/mk/notifier" text="Update of place-type complete" /><$action-sendmessage $message="tm-notify" $param="$:/plugins/cls/mk/notifier" text="Update complete." /></$button> for <<show-filter-count "$tagg$ :map:flat[all[tiddlers]tag[place]tag<currentTiddler>] +[flat[]]" >> places (<<show-filter-count "$tagg$ :map:flat[all[tiddlers]tag[place]tag<currentTiddler>contains:place-type[$value$]] +[flat[]]" >>).
+\end
+
+\define showtransfields(taglist)
+<$list filter="[tag[data-field]!has[sourcetag]] [tag[data-field]contains:sourcetag[$taglist$]] +[sort[title]]" variable="customfield"><$macrocall $name="revealtransfield" field=<<customfield>> /></$list>
+\end
+
+\define revealtransfield(field)
+<$list filter="[<currentTiddler>has:field[$field$]]" variable="hasfield"><$list filter="[[$field$]get:field[caption]]" variable="captionvalue"><tr><td style="font-weight:bold; text-align:right"><<captionvalue>></td><td>{{!!$field$}}</td></tr></$list></$list>
+\end
+
+\define showcitationuage(title, tiddler)
+<$list filter="""[!is[system]search:text[<<clstip "$tiddler$" ]!has[draft.of]!prefix[$:/temp/]limit[1]]""" variable=none>
+<h4>$title$</h4>
+<$macrocall $name=pagination-pro filter="""[search:text[<<clstip "$tiddler$" ]!has[draft.of]!prefix[$:/temp/]]""" template="$:/plugins/cls/mk/pagination/template/generic" countPerDetail={{$:/config/References/searchstrings!!source-max}} smooth={{$:/config/References/searchstrings!!source-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+</$list>
+\end
+
+\define showtiddlernote(style:"float:right")
+<$reveal text={{!!attentionnote}} default="" type=match><$macrocall $name=showpostnote title="NOTE" note={{!!postnote}} colour="yellow" style="$style$" post="yes" /></$reveal><$reveal text={{!!attentionnote}} default="" type=nomatch><$macrocall $name=showpostnote title="REMINDER" note={{!!postnote}} colour="yellow" style="$style$" post="yes" /></$reveal>
+\end
+
+\define citactions(title, field)
+<$action-sendmessage $message="tm-new-tiddler" title="New Citation Title" $field$="[[$title$]]" tags="citation" />
+\end
+
+\define showcitations(filter, entity)
+<div class=events style="padding-left:10px; padding-top:5px; float:right;">
+<$button><$macrocall $name=citactions field="$entity$" title={{!!title}} />{{$:/core/images/new-button}} citation</$button><br/></div>
+<h4>Citations</h4>
+<$set name=ascount filter="$filter$ [count[]]"><$reveal text=<<ascount>> default="0" type=match>No citations associated with this source<br/><br/></$reveal></$set>
+<$macrocall $name=pagination-pro filter="$filter$" template="$:/plugins/cls/mk/pagination/template/citations" countPerDetail={{$:/config/References/searchstrings!!source-max}} smooth={{$:/config/References/searchstrings!!source-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+\end
+
+\define nonbiological(reltype, relLabel, unisymbol)
+<$reveal text="$reltype$" default="enslaved" type=nomatch>
+<h3>$unisymbol$ $relLabel$ Parent-Child Relationships</h3>
+</$reveal>
+<$reveal text="$reltype$" default="enslaved" type=match>
+<h3>$unisymbol$ $relLabel$ Relationships</h3>
+</$reveal>
+<$list filter="[is[current]!tag[person]]" variable=none>
+<<showsearchbox "$reltype$-relation">>
+<$reveal text="$reltype$" default="enslaved" type=nomatch>
+<<showplusbutton "New $relLabel$ Parent-Child Relationships" "$reltype$-relation" "$reltype$-relation">>
+</$reveal>
+<$reveal text="$reltype$" default="enslaved" type=match>
+<<showplusbutton "New $relLabel$ Relationships" "$reltype$-relation" "$reltype$-relation">>
+</$reveal>
+<$macrocall $name=pagination-pro filter="[tag[$reltype$-relation]search:title{$:/config/References/searchstrings!!$reltype$-relation-search}sort[title]]" template="$:/plugins/cls/mk/pagination/template/$reltype$relation" countPerDetail={{$:/config/References/searchstrings!!person-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+</$list>
+<$list filter="[is[current]tag[person]]" variable=none>
+<$macrocall $name=pagination-pro filter="[tag[$reltype$-relation]contains:people{!!title}] [tag[$reltype$-relation]contains:parent{!!title}]" template="$:/plugins/cls/mk/pagination/template/$reltype$relation" countPerDetail={{$:/config/References/searchstrings!!person-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+</$list>
+\end
+
+\define nonbio(tagg, label, symbol)
+<div class=events>
+<$list filter="[tag[$tagg$-relation]contains:parent{!!title}]" variable=relation>
+<$reveal text="$tagg$" default="enslaved" type=nomatch><div style="display:block; clear:both; page-break-after:always;"></div><center><h3>$symbol$ $label$ Family Group Sheet</h3></center></$reveal>
+<$reveal text="$tagg$" default="enslaved" type=match><div style="display:block; clear:both; page-break-after:always;"></div><center><h3>$symbol$ $label$ Relationships</h3></center></$reveal>
+<br/>
+<$set name=parent value={{!!title}}>
+<$list variable=otherParent filter="[tag[$tagg$-relation]contains:parent{!!title}get[parent]enlist-input[]] -[{!!title}limit[1]]">
+<table class="groupsheet"><tr style="border-width:0px; background:transparent">
+<td width=30% style="font-size: 12px; text-align:right"><br/><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /><br/><$list filter="[tag[birth]tag[event]contains:people{!!title}]">b. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="[tag[death]tag[event]contains:people{!!title}]"><br/>d. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$link to=<<currentTiddler>>>{{||$:/core/ui/TiddlerIcon}}</$link></span></center></div></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$macrocall $name=namesheet person=<<otherParent>> /></span></center></div></td>
+<td style="font-size: 12px; width:30%"><$macrocall $name=gsheet person=<<otherParent>> />
+</td></tr></table>
+<br/>
+<$reveal text="$tagg$" default="enslaved" type=nomatch><h3>Children</h3></$reveal>
+<$reveal text="$tagg$" default="enslaved" type=match><h3>Enslaved</h3></$reveal>
+<div class="events riz" style="overflow-x:auto">
+<table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Name</th><th>Relationship</th><th>Birth</th><th>Death</th><th>Biological Father</th><th>Biological Mother</th></tr>
+<$list filter="[tag[$tagg$-relation]contains:parent{!!title}contains:parent<otherParent>get[people]enlist-input[]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td>
+<$list filter="[tag[$tagg$-relation]contains:parent<parent>contains:parent<otherParent>]"><$link $to={{!!title}}>{{!!$tagg$type}}</$link></$list></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter={{!!father}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></$list></td><td><$list filter={{!!mother}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+</tr></$list></table>
+</div>
+</$list>
+
+<$set name=otherParent filter="[tag[$tagg$-relation]contains:parent{!!title}get[parent]enlist-input[]] -[{!!title}limit[1]]">
+<$reveal text=<<otherParent>> default="" type=match>
+<table class="groupsheet"><tr style="border-width:0px; background:transparent">
+<td width=30% style="font-size: 12px; text-align:right"><br/><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /><br/><$list filter="[tag[birth]tag[event]contains:people{!!title}]">b. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="[tag[death]tag[event]contains:people{!!title}]"><br/>d. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$link to=<<currentTiddler>>>{{||$:/core/ui/TiddlerIcon}}</$link></span></center></div></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$macrocall $name=namesheet person=<<otherParent>> /></span></center></div></td>
+<td style="font-size: 12px; width:30%"><$macrocall $name=gsheet person=<<otherParent>> />
+</td></tr></table>
+<br/>
+<$reveal text="$tagg$" default="enslaved" type=nomatch><h3>Children</h3></$reveal>
+<$reveal text="$tagg$" default="enslaved" type=match><h3>Enslaved</h3></$reveal>
+<div class="events riz" style="overflow-x:auto">
+<table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Name</th><th>Relationship</th><th>Birth</th><th>Death</th><th>Biological Father</th><th>Biological Mother</th></tr>
+<$list filter="[tag[$tagg$-relation]contains:parent{!!title}get[people]enlist-input[]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td>
+<$list filter="[tag[$tagg$-relation]contains:parent<parent>]"><$link $to={{!!title}}>{{!!$tagg$type}}</$link></$list></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter={{!!father}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></$list></td><td><$list filter={{!!mother}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+</tr></$list></table>
+</div>
+</$reveal></$set></$set>
+</$list></div>
+\end
+
+\define shownestplaces()
+<$list filter="[{!!title}prefix[---]split[---]]">&nbsp;&nbsp;&nbsp;<$link to={{!!title}}><$reveal text={{!!name}} default="" type=match><$view field='title'/></$reveal><$reveal text={{!!name}} default="" type=nomatch><$view field='name'/></$reveal></$link><br/></$list>
+<$list filter="[{!!title}!prefix[---]then[yes]]" variable=none><$link to={{!!title}}><$reveal text={{!!name}} default="" type=match><$view field='title'/></$reveal><$reveal text={{!!name}} default="" type=nomatch><$view field='name'/></$reveal></$link><br/></$list>
+\end
+
+\define research-questions(numeric:"")
+<$reveal text="$numeric$" default="" type=match><$list filter="[{!!todo}enlist-input[]tag[research-question]]"><$link $to={{!!title}}>{{!!title}}</$link><br/></$list></$reveal>
+<$reveal text="$numeric$" default="orderedlist" type=match><ol><$list filter="[{!!todo}enlist-input[]tag[research-question]]"><li><$link $to={{!!title}}>{{!!title}}</$link></li></$list></ol></$reveal>
+<$reveal text="$numeric$" default="unorderedlist" type=match><ul><$list filter="[{!!todo}enlist-input[]tag[research-question]]"><li><$link $to={{!!title}}>{{!!title}}</$link></li></$list></ul></$reveal>
+\end
+
+\define showsimplename()
+<$link to=<<currentTiddler>>><$list filter="[is[current]!search:title:[,]]" variable=none>{{!!title}}<br/></$list><$reveal text="" type=nomatch default={{!!caption}}><$macrocall $name="getName" caption={{!!caption}} /><$reveal text={{!!subtitle}} default="" type=nomatch><$list filter="[is[current]search:title:[,]]" variable=none><br/>{{!!subtitle}}</$list></$reveal></$reveal><$reveal text="" type=match default={{!!caption}}><$macrocall $name=getTitleName title={{!!title}} /></$reveal></$link><$set name=person value={{!!title}}><$list filter="[[$(org)$]]"><$list filter="[tag[organizational-role]contains:people<person>contains:organization[$(org)$]sort[title]]"><$set name=orgrole value={{!!title}}><$list filter="[{!!role}enlist-input[]] [{!!occupations}enlist-input[]] +[sort[title]]"><br/>(<$link to=<<orgrole>>>{{!!title}}</$link>)</$list></$set></$list></$list></$set><br/><span style="text-align: left"><$macrocall $name="real" title={{!!title}} /><br/><$macrocall $name="prog" title={{!!title}}/></span>
+\end
+
+\define showplusbutton(title, taggs, label, tip:"new")
+<div class="events mk-ro" style="padding-top:5px; float:right;"><$button tooltip="$tip$"><$action-sendmessage $message="tm-new-tiddler" title="$title$" tags="$taggs$" />{{$:/core/images/new-button}} $label$</$button></div><br/><br/>
+\end
+
+\define ageof(parent, p1, p2, table:"yes", append:"")
+<$list filter="[[$table$]match[yes]]" variable=none><tr><td>&nbsp;&nbsp;&nbsp;Age of $parent$:</td><td><$set name="eventdate" filter="[tag[birth]tag[event]contains:people[$p1$]get[date]]"><$set name="birthdate" filter="[tag[birth]tag[event]contains:people[$p2$]get[date]]"><$reveal type="nomatch" default=<<eventdate>> text=""><$reveal type="nomatch" default=<<birthdate>> text=""><$macrocall $name=getAge birth=<<birthdate>> death=<<eventdate>> /></$reveal></$reveal></$set></$set></td></tr></$list>
+<$list filter="[[$table$]match[no]]" variable=none>Age of $parent$ <$set name="eventdate" filter="[tag[birth]tag[event]contains:people[$p1$]get[date]]"><$set name="birthdate" filter="[tag[birth]tag[event]contains:people[$p2$]get[date]]"><$reveal type="nomatch" default=<<eventdate>> text=""><$reveal type="nomatch" default=<<birthdate>> text=""><$macrocall $name=getAge birth=<<birthdate>> death=<<eventdate>> />$append$</$reveal></$reveal></$set></$set></$list>
+\end
+
+\define archivelist(tag,order)
+<$macrocall $name=pagination-pro filter=" 
+[has[accessionid]$tag$search:accessionid[-$order$-]search:title{$:/config/References/searchstrings!!archive-search}] 
+[has[accessionid]$tag$search:accessionid[-$order$-]search:accessionid{$:/config/References/searchstrings!!archive-search}] [has[accessionid]$tag$search:accessionid[-$order$-]search:containerid{$:/config/References/searchstrings!!archive-search}] 
+[has[accessionid]$tag$search:accessionid[-$order$-]search:description{$:/config/References/searchstrings!!archive-search}][has[accessionid]$tag$search:accessionid[-$order$-]search:text{$:/config/References/searchstrings!!archive-search}] +[sort[title]]" label="personal&nbsp;archive&nbsp;item" plural="s" pre="" post="" template="$:/plugins/cls/mk/pagination/template/archive" countPerDetail={{$:/config/References/searchstrings!!assertion-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+\end
+
+\define archivedetails(order)
+<$macrocall $name=radio-option-control list="Details Provenance" listvalue="details provenance" tiddler="$:/temp/provenance" field="mode" /><br/>
+<$reveal text={{$:/temp/provenance!!mode}} default=details type=match>
+<<showsearchbox "archive">>
+Archive type: <$select tiddler="$:/temp/archive/select" default="" field='list'><option value="">all</option><option value="tag[object]">objects</option><option value="tag[photograph]">photographs</option><option value="tag[source]">sources</option></$select>
+<$macrocall $name=archivelist tag={{$:/temp/archive/select!!list}} order="$order$" />
+</$reveal>
+<$reveal text={{$:/temp/provenance!!mode}} default=provenance type=match>
+<$macrocall $name=pagination-pro filter="[tag[event]search:accessionid[-$order$]sort[date]]" label="provenance&nbsp;event" plural="s" pre="" post="" template="$:/plugins/cls/mk/pagination/template/events" countPerDetail={{$:/config/References/searchstrings!!event-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+</$reveal>
+\end
+
+\define bubble(msg,align: "left")
+<div class="bubble bubble-bottom-$align$">$msg$</div>
+\end
+
+\define captionheader(field:"caption")
+<$reveal type="nomatch" state="!!$field$" text=""><$link $to=<<curentTiddler>> class=currentLink><div class="theme-background" style="color: white; font-size:22px; width:100%; height:45px;"><div class="imageright" style="padding-right: 8px; white-space: nowrap; overflow:hidden"><$view field="$field$"/></div><br/></div></$link><br/></$reveal>
+\end
+
+\define showrelativeperson(fieldname)
+<$list filter="[tag[person]has:field[$fieldname$]sort[title]]"><$link to={{!!title}}><$reveal text="" default={{!!caption}} type=nomatch><$macrocall $name="getName" caption={{!!caption}} /></$reveal><$reveal text="" default={{!!caption}} type=match><$macrocall $name="getName" caption={{!!title}} /></$reveal></$link><br/></$list>
+\end
+
+\define showMarker(color)
+@@fill:$color$;{{$:/plugins/cls/mk/images/mapmarker}}@@
+\end
+
+\define showleaflet(filter, zoom)
+<$refresh>
+<$reveal text="$zoom$" default="" type=match>
+   <$reveal text="" type=match default={{$:/config/cls/collection!!default-leafmap}}>
+      <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=match><$leafmap tileControl tile='osm' places='{"filter":"$filter$"}' cluster='30' />
+      </$reveal>
+      <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=nomatch><$leafmap tileControl height={{$:/config/cls/mk/collection!!leaflet-height}} tile='osm' places='{"filter":"$filter$"}' cluster='30' />
+      </$reveal>
+   </$reveal>
+      <$reveal text="" type=nomatch default={{$:/config/cls/collection!!default-leafmap}}>
+        <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=match><$leafmap tileControl tile={{$:/config/cls/collection!!default-leafmap}} places='{"filter":"$filter$"}' cluster='30' />
+        </$reveal>
+        <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=nomatch><$leafmap tileControl height={{$:/config/cls/mk/collection!!leaflet-height}} tile={{$:/config/cls/collection!!default-leafmap}} places='{"filter":"$filter$"}' cluster='30' />
+        </$reveal>
+     </$reveal>
+</$reveal>
+
+<$reveal text="$zoom$" default="" type=nomatch>
+   <$reveal text="" type=match default={{$:/config/cls/collection!!default-leafmap}}>
+      <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=match><$leafmap tileControl tile='osm' places='{"filter":"$filter$"}' zoom='$zoom$' cluster='30' />
+      </$reveal>
+      <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=nomatch><$leafmap tileControl height={{$:/config/cls/mk/collection!!leaflet-height}} tile='osm' places='{"filter":"$filter$"}' zoom='$zoom$' cluster='30' />
+      </$reveal>
+   </$reveal>
+      <$reveal text="" type=nomatch default={{$:/config/cls/collection!!default-leafmap}}>
+        <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=match><$leafmap tileControl tile={{$:/config/cls/collection!!default-leafmap}} places='{"filter":"$filter$"}' zoom='$zoom$' cluster='30' />
+        </$reveal>
+        <$reveal text={{$:/config/cls/mk/collection!!leaflet-height}} default="" type=nomatch><$leafmap tileControl height={{$:/config/cls/mk/collection!!leaflet-height}} tile={{$:/config/cls/collection!!default-leafmap}} places='{"filter":"$filter$"}' zoom='$zoom$' cluster='30' />
+        </$reveal>
+</$reveal></$reveal>
+</$refresh>
+\end
+
+\define showtags(text, tagg)
+<$list filter="$text$ +[enlist-input[]sort[title]]" emptyMessage="$tagg$"><$macrocall $name=tag-pill tag={{!!title}}/></$list>
+\end
+
+\define showtexttags(tagg)
+<$list filter="[list[!!text]sort[title]]" emptyMessage="$tagg$"><$macrocall $name=tag-pill tag={{!!title}}/></$list>
+\end
+
+\define showpeople(owner, passenger, crew)
+<$list filter="$owner$ $passenger$ $crew$ +[sort[title]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list>
+\end
+
+\define spotlightimage(title, caption, image)
+<$button class="tc-btn-invisible" tag="span" actions="""
+<$action-spotimage $images="[[$title$]]" $start="[[$title$]]" $labels="[[$caption$]]" />""">
+$image$
+</$button>
+\end
+
+\define showMK(filepath, tid, height, externalname)
+<$set name=mk2  value="$filepath$#$tid$"><$set name="mk" value="$filepath$?hidesidebar=yes#$tid$"><div style="text-align:right; float:right">Content from '$externalname$'<br/><a href=<<mk2>> target="_blank">Open on a new tab</a></div><$macrocall $name=embed filePath=<<mk>> height="$height$"/></$set></$set>
+\end
+
+\define embedMK(externalname, tiddler, height)
+<$set name=tid filter="[[$tiddler$]search-replace[ ],[%20]]"><$set name="v" value={{ExternalProjects##$externalname$}}><$wikify text=<<tid>> name=tid2><$macrocall $name=showMK filepath=<<v>> tid=<<tid2>> height="$height$" externalname="$externalname$" /></$wikify></$set></$set>
+\end
+
+\define showlookup(term, style)
+<$set name=definition filter="[[$term$]search-replace[ ],[%20]]">
+<$set name="search" tiddler="$:/config/cls/collection" field="search" emptyValue="https://google.com/search?q="><$macrocall $name=thelink definition=<<definition>> search=<<search>> style="$style$" /></$set></$set>
+\end
+
+\define thelink(definition, search, style)
+<div style="$style$"><a href="$search$What%20is%20$definition$" target="_blank">Lookup {{$:/plugins/cls/mk/images/open}}</a></div>
+\end
+
+\define task-pagination(priority:"")
+<$macrocall $name=pagination-pro filter="""[tag[todo]!tag[done]search:title{$:/config/References/searchstrings!!important-search}priority[$priority$]sort[created]]""" template="$:/plugins/cls/mk/pagination/template/open/tasks" countPerDetail={{$:/config/References/searchstrings!!person-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} emptyMessage="no open tasks" />
+\end
+
+\define py-convert-todo-to-inbox()
+[all[current]tags[]] -[tag[Project]] -[tag[SubProject]] -SubProject Inbox todo
+\end
+
+\define showtodoicon()
+<$list filter="[all[current]tag[$(icontag)$]]"><span class="py-todo-text-icon">{{$(icontiddler)$}}</span></$list>
+\end
+
+\define showtagicon(tiddler)
+<$set name=icontag value={{$tiddler$!!icontag}}><$set name=icontiddler value={{$tiddler$!!icontiddler}}><<showtodoicon>></$set></$set>
+\end
+
+\define scorevalues(person)
+['Label','Value'],
+['Score', <<getPersonScore "$person$">>]
+\end
+
+\define googlechart(data:'' chart:'' title:'' options:'' style:'' firstRowIsData:'false' selectHandler:'')
+<$wikify name="theData1" text={{{ [[$data$]get[text]else[$data$]] }}} output="formattedtext">
+<$wikify name="theData2" text={{{ [[$data$]get[text]else[$data$]] }}} output="html">
+<$set name="theTitle" value={{{ [[$title$]!is[blank]else[$data$]] }}}>
+<$set name="selectHandler1" value="<$navigator story='$:/StoryList' history='$:/HistoryList'><$action-navigate $to='">
+<$set name="selectHandler2" value="'/></$navigator>">
+<$set name="backq" value="`">
+<$wikify name="theDoc" text="""<html>
+<head>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript">
+google.charts.load('current');google.charts.setOnLoadCallback(drawChart);function makeChartData(){let lsb=String.fromCharCode(91);let rsb=String.fromCharCode(93);let lab=String.fromCharCode(60);let rab=String.fromCharCode(62);let data;let firstRowIsData=_firstRowIsData_;try{data=_backq_ _data1_ _backq_;data=Function('"use strict";return ('+lsb+data+rsb+')')();data=google.visualization.arrayToDataTable(data,firstRowIsData);}catch(error){data=_backq_ _data2_ _backq_;let trre=new RegExp(lab+'tr'+lsb+'^'+rab+rsb+'*'+rab,'g');firstRowIsData=data.indexOf(lab+'th'+rab)==-1;data=data.replace(lab+'table'+rab+lab+'tbody'+rab,lsb).replace(lab+'/tbody'+rab+lab+'/table'+rab,rsb).replaceAll(trre,lsb).replaceAll(lab+'/tr'+rab,rsb+',').replaceAll(lab+'th'+rab,'"').replaceAll(lab+'/th'+rab,'",').replaceAll(lab+'td'+rab,'"').replaceAll(lab+'/td'+rab,'",');data=Function('"use strict";return ('+data+')')();for(let row of data){for(let i in row){let v=parseFloat(row.slice(i,i+1).shift());if(!isNaN(v)){row.splice(i,1,v);}}}
+data=google.visualization.arrayToDataTable(data,firstRowIsData);}
+return data;}
+var chartData;function drawChart(){if(!chartData){chartData=makeChartData();}
+var chart=new google.visualization.ChartWrapper({containerId:'thechart',chartType:'<$text text=_chart_/>',dataTable:chartData,options:{title:'<$text text=_title_/>',<$text text=_options_/>}});function selectHandler(){let sel=chart.getChart().getSelection();let item=sel.slice(0,1).shift();if(item){let title=(function(data,item,selection,wrapper){<$text text=_selectHandler_/>})(chart.getDataTable(),item,sel,chart);if(title){window.parent.$tw.rootWidget.invokeActionString("<$text text=_selectHandler1_/>"+title+"<$text text=_selectHandler2_/>");}}}
+google.visualization.events.addListener(chart,'select',selectHandler);chart.draw();}
+function resizeChart(){drawChart();}
+if(document.addEventListener){window.addEventListener('resize',resizeChart);}
+else if(document.attachEvent){window.attachEvent('onresize',resizeChart);}
+else{windows.resize=resizeChart;}
+</script>
+</head>
+<body><div id="thechart" style="margin:-7px 0 0 -7px;width:97vw;height:99vh"></div></body>
+</html>""" output="html">
+<iframe srcdoc={{{ [[theDoc]getvariable[]search-replace::[<p><html>],[<html>]search-replace::[</html></p>],[</html>]search-replace:g:[safe-script],[script]search-replace::[_data1_],<theData1>search-replace::[_data2_],<theData2>search-replace::[_firstRowIsData_],[$firstRowIsData$]search-replace::[_selectHandler_],[$selectHandler$]search-replace::[_options_],[$options$]search-replace::[_chart_],[$chart$]search-replace::[_title_],<theTitle>search-replace::[_selectHandler1_],<selectHandler1>search-replace::[_selectHandler2_],<selectHandler2>search-replace:g:[_backq_],<backq>] }}} style="border:none;width:700px;height:300px;resize:both;$style$" scrolling="no"></iframe></$wikify></$set></$set></$set></$set></$wikify></$wikify>
+\end
+
+\define showScoreGauge(person, width: "300px", height: "300px")
+<<googlechart data:'<<scorevalues "$person$">>' title:'Research' chart:'Gauge' style: 'width:$width$; height:$height$' options: 'redFrom: 0, redTo: 15, yellowFrom:15, yellowTo: 35, yellowColor: "yellow", greenFrom:85, greenTo: 100, minorTicks: 5'>>
+\end
+
+\define firstTabFilter() $(tabfilter)$ +[limit[1]]
+
+\define getReal(title)
+<$macrocall $name="RelationshipCalc" person1name="""[[$title$]]""" person2name={{$:/plugins/cls/mk/export!!proband}} short="short"/>
+\end
+
+\define embed(filePath, height="100%")
+<iframe style="display:block; width:100%; height: $height$; border: 0" src="$filePath$"></iframe>
+\end
+
+\define showcount(singlePrefix, pluralPrefix, countFilter, singleSuffix, pluralSuffix, style="")
+<span class="tc-subtitle clstabs" style="$style$">
+<$set name=theCount filter="""$countFilter$""">
+<$reveal text="1" default=<<theCount>> type=match>$singlePrefix$</$reveal>
+<$reveal text="1" default=<<theCount>> type=nomatch>
+<$reveal text="" default="$pluralPrefix$" type=match>$singlePrefix$</$reveal>
+<$reveal text="" default="$pluralPrefix$" type=nomatch>$pluralPrefix$</$reveal>
+</$reveal> <<theCount>> <$reveal text="1" default=<<theCount>> type=match>$singleSuffix$</$reveal>
+<$reveal text="1" default=<<theCount>> type=nomatch>
+<$reveal text="s" default="$pluralSuffix$" type="match">$singleSuffix$s</$reveal>
+<$reveal text="s" default="$pluralSuffix$" type="nomatch">$pluralSuffix$</$reveal>
+</$reveal></$set><br/>
+</span>
+\end
+
+\define searchactions()
+<$action-deletefield $tiddler="$:/temp/state/page" $field=<<currentTiddler>> />
+\end
+
+\define clear-and-save-search()
+<<save-search>>
+<$action-setfield $tiddler="$:/config/References/searchstrings" $(tt)$-search="" />
+<$action-setfield $tiddler="$:/state/search-history-dropdown" text="hide" />
+\end
+
+\define save-search()
+<$list filter="[{$:/config/References/searchstrings!!$(tt)$-search}!is[blank]]">
+  <$action-listops $tiddler="$:/state/search-history" $field="list" $subfilter="[{$:/config/References/searchstrings!!$(tt)$-search}] [list[$:/state/search-history]] +[unique[]first[20]]" />
+</$list>
+\end
+
+\define clear-history()
+<$action-setfield $tiddler="$:/state/search-history" list="" />
+<$action-setfield $tiddler="$:/state/search-history-dropdown" text="hide" />
+\end
+
+\define searchhistorylist(tiddler, field)
+<$button popup="$:/state/search" class="tc-btn-invisible tc-btn-dropdown" tooltip="search history">▼</$button>
+<$reveal type="nomatch" state="$:/state/search" text="">
+<div style="width:280px !important; text-align:left !important; background-color: #EEEEE5">
+<$list filter="[[$:/state/search-history]get[list]enlist-input[]]">
+<$button actions="""<$action-setfield $tiddler="$tiddler$" $field$={{!!title}}/>""">{{!!title}}</$button></$list>
+<$list filter="[[$:/state/search-history]!has[list]]">
+<$button disabled="yes">No search history</$button>
+</$list>
+<hr style="height: 3px; background-color: white; margin: 4px 0;"/>
+<$button class="tc-btn-invisible tc-btn-dropdown" actions=<<clear-history>>>
+<em>Clear History</em>
+</$button>
+</div></$reveal>
+\end
+
+\define additionbutton(tag, tagger, tagger2:"")
+<$set name=be filter="[title{$:/config/References/searchstrings!!$tag$-search}is[tiddler]then[yes]else[no]]"><$button disabled=<<be>> class={{{ [title{$:/config/References/searchstrings!!dialog-search}is[tiddler]then[mk-btn-disabled]] }}} tooltip="Add $tagger$"><$action-sendmessage $message="tm-new-tiddler" title={{$:/config/References/searchstrings!!$tag$-search}} tags="$tagger$ $tagger2$" /> + </$button></$set>
+\end
+
+\define showsearchbox(tag, hideclear: "", default:"type your search", tagger:"", tagger2:"", id:"")
+<$set name=tt value="$tag$$id$">
+<div><summary>Filter/Search</summary>
+<$edit-text tiddler="$:/config/References/searchstrings" 
+field=$tag$$id$-search placeholder="$default$"
+tag=input inputActions=<<searchactions>> />
+<$reveal text="$hideclear$" default="" type=match> 
+<$button actions=<<clear-and-save-search>> tooltip="Clear search and save to history">✕</$button>
+<<searchhistorylist "$:/config/References/searchstrings" "$tag$$id$-search">><$reveal text="$tagger$" default="" type=nomatch><<additionbutton "$tag$$id$" "$tagger$" "$tagger2$">></$reveal>
+</$reveal></div></$set>
+\end
+
+\define showdate(color)
+<div style="background-color: $color$; color:white; font-size:22px; width:100%; height:45px;"><$list filter={{!!date}}><div class="imageright"><$view field="title"></div><br/></$list></div>
+\end
+
+\define showdatefooter()
+<$reveal type="nomatch" state="!!date" text=""><$set name="themecolor" tiddler="$:/config/cls/collection" field="theme-color" emptyValue="#195178"><$macrocall $name=showdate color=<<themecolor>>/></$set></$reveal>
+\end
+
+\define pagelist(filter, label, plural, pre, post, navlocation, template, pages, pagelimit, smooth, ctiddler)
+<div class=list><$set name=total filter={{{ $filter$ +[count[]] }}}><$set name=countPerDetail filter="[[$smooth$]match[yes]then<total>divide[$pages$]ceil[]else[$pagelimit$]]">
+<$reveal default=<<total>> text=<<countPerDetail>> type="gt"><$reveal text="$label$" default="hidden" type=nomatch>
+<<showcount "" "" """$filter$ +[count[]]""" "$label$" "$plural$">><br/><br/></$reveal>
+<$set name=page filter="[[$:/temp/state/page]get[$ctiddler$]compare:number:lteq[$pages$]]" emptyValue="1"><$reveal text="$navlocation$" default="" type=nomatch><span style="float:right"><$set name=lower filter="[<page>subtract[6]]"><$set name=upper filter="[<page>add[3]]"> <$list filter="[range[1,$pages$]]" variable=index counter=list-item2><$reveal text=<<page>> default=<<list-item2>> type=match><$button class=pagebutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><b><<list-item2>></b></$button></$reveal><$reveal text=<<page>> default=<<list-item2>> type=nomatch><$reveal default=<<page>> text="8" type="lt"><$reveal default=<<list-item2>> text="10" type="lteq"><$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button></$reveal></$reveal><$reveal default=<<page>> text="7" type="gt"><$reveal default=<<list-item2>> text=<<lower>> type="gteq"><$reveal default=<<list-item2>> text=<<upper>> type="lteq"><$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button></$reveal></$reveal></$reveal></$reveal></$list></$set></$set></span><br/><br/><br/></$reveal>
+$pre$
+<$set name=rindex filter="[<countPerDetail>multiply<page>subtract<countPerDetail>]">
+<$list filter="""$filter$ $(subfilter)$ +[rest<rindex>] +[limit<countPerDetail>]""">$template$</$list></$set>
+$post$
+</$set><br/><hr style="margin:0px; padding:0px" />
+<$set name=page filter="[[$:/temp/state/page]get[$ctiddler$]compare:number:lteq[$pages$]]" emptyValue="1"><$set name=startEntry filter="[<page>multiply<countPerDetail>subtract<countPerDetail>add[1]]"><$set name=endEntry filter="[<page>multiply<countPerDetail>]"><div class=riz><div style="min-width:800px !important"><span class="page-nav"><span style="margin-top:10px; display:inline-block;">Showing <<startEntry>> in <$reveal text=<<page>> default="$pages$" type=match><<total>></$reveal><$reveal text=<<page>> default="$pages$" type=nomatch><<endEntry>></$reveal> of <<total>> <$reveal text="$plural$" default="s" type=match>$label$s</$reveal><$reveal text="$plural$" default="s" type=nomatch>$plural$</$reveal></span> <span style="float:right"><$button class=sppagebutton tooltip="Warning: this expands all lists with potential performance issues"><$action-setfield $tiddler="$:/temp/state/page" $field="$ctiddler$" value="1"/><$action-setfield $tiddler="$:/temp/state/page" showall="all"/>Show all</$button> <$button class=sppagebutton><$action-setfield $tiddler="$:/temp/state/page" $field="$ctiddler$" value="1"/><$action-setfield $tiddler="$:/temp/state/page" showall=""/>First</$button> <$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo={{{ [[$:/temp/state/page]field:$ctiddler$[1]then[1]] ~[[$:/temp/state/page]get[$ctiddler$]subtract[1]] }}}>Previous</$button><$set name=lower filter="[<page>subtract[6]]"><$set name=upper filter="[<page>add[3]]"> <$list filter="[range[1,$pages$]]" variable=index counter=list-item2><$reveal text=<<page>> default=<<list-item2>> type=match><$button class=pagebutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><b><<list-item2>></b></$button></$reveal><$reveal text=<<page>> default=<<list-item2>> type=nomatch><$reveal default=<<page>> text="8" type="lt"><$reveal default=<<list-item2>> text="10" type="lteq"><$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button></$reveal></$reveal><$reveal default=<<page>> text="7" type="gt"><$reveal default=<<list-item2>> text=<<lower>> type="gteq"><$reveal default=<<list-item2>> text=<<upper>> type="lteq"><$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button></$reveal></$reveal></$reveal></$reveal></$list></$set></$set> <$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo={{{ [[$:/temp/state/page]field:$ctiddler$[$pages$]then[$pages$]] ~[<page>add[1]] }}}> Next</$button> <$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo="$pages$"> Last</$button></span></span></div></div></$set></$set></$set></$reveal><$reveal default=<<total>> text=<<countPerDetail>> type="lteq"><$set name="timeline" filter="""$filter$""" value="show" emptyValue=""><$reveal text=<<timeline>> type="match" default="show"><$reveal text="$label$" default="hidden" type=nomatch>
+<<showcount "" "" """$filter$ +[count[]]""" "$label$" "$plural$">><br/><br/></$reveal>
+$pre$
+<$list filter="""$filter$ $(subfilter)$""">$template$</$list>$post$</$reveal></$set></$reveal></$set></$set></div>
+\end
+
+\define pagination-pro(filter, label, plural, template, countPerDetail:"9999", smooth, top, id:"", emptyMessage:"")
+<$set name=ctiddler value={{{ [{!!title}slugify[]] [[$id$]] +[join[]] }}}>
+<$set name=subfilter filter="[[$:/state/sortcolumn]get{!!title}]"><$set name=topbar filter="[[$top$]match[enabled]then[enabled]else[]]"><$set name=lbl filter="[[$label$]match[]then{$template$!!label}else[$label$]]"><$set name=pl filter="[[$plural$]match[]then{$template$!!plural}else[$plural$]]"><$set name=entriesPerPage filter="[[$:/temp/state/page]get[showall]match[all]then[99999]else[$countPerDetail$]]" emptyValue="99999"><$set name=total filter={{{ $filter$ +[count[]] }}}><$reveal text=<<total>> default="0" type=match><span class="tc-subtitle clstabs">$emptyMessage$</span></$reveal><$set name=vpages filter="[<total>divide[$countPerDetail$]ceil[]]"><$set name=pages filter="[<total>divide<entriesPerPage>ceil[]]"><$reveal text=<<pages>> default="0" type=match><$macrocall $name=pagelist filter="""$filter$""" label=<<lbl>> plural=<<pl>> pre={{$template$!!header}} post={{$template$!!footer}} navlocation=<<topbar>> template={{$template$!!text}} pages="1" pagelimit=<<entriesPerPage>> smooth="$smooth$" /></$reveal><$reveal text=<<pages>> default="0" type=nomatch><$macrocall $name=pagelist filter="""$filter$""" label=<<lbl>> plural=<<pl>> pre={{$template$!!header}} post={{$template$!!footer}} navlocation=<<topbar>> template={{$template$!!text}} pages=<<pages>> pagelimit=<<entriesPerPage>> smooth="$smooth$" ctiddler=<<ctiddler>> /></$reveal><$reveal text={{$:/temp/state/page!!showall}} default="all" type=match><$reveal text=<<vpages>> default="1" type=nomatch><hr style="margin:0px; padding:0px" /><div class=events><span style="float:right"><$button class="sppagebutton2 sppagebutton"><$action-setfield $tiddler="$:/temp/state/page" showall=""/>Show&nbsp;pages</$button></span></div></$reveal></$reveal></$set></$set></$set></$set></$set></$set></$set></$set></$set>
+\end
+
+\define pagelist-pro(filter, label, plural, pre, post, navlocation, template, itemsPerRow, pages, pagelimit, noOfRowsPerPage, ctiddler, smooth)
+<div class=list><$set name=total filter={{{ $filter$ +[count[]] }}}>
+<$set name=page filter="[[$:/temp/state/page]get[$ctiddler$]compare:number:lteq[$pages$]]" emptyValue="1">
+<$set name=countPerDetail filter="[[$smooth$]match[yes]then<total>divide[$pages$]ceil[]else[$pagelimit$]]">
+$pre$				
+<$set name=rindex filter="[<page>multiply[$pagelimit$]subtract[$pagelimit$]]">
+<$list filter="[range[1,$noOfRowsPerPage$]]" variable=row counter=list-item>
+<div class="grid-container">
+<$set name=starting filter="[<row>multiply[$itemsPerRow$]subtract[$itemsPerRow$]add<rindex>]">
+<$set name=cvalue filter="[[$pagelimit$]multiply<page>subtract<starting>]">
+<$set name=ItemsInRow filter="[<cvalue>compare:number:gt[2]then[3]else<cvalue>]">
+<$list filter="$(templatefilter)$ +[rest<starting>] +[limit<ItemsInRow>]">$template$</$list>
+</$set></$set></$set>
+</div></$list></$set></$set>
+$post$
+</$set>
+<$reveal text="$pages$" default="1" type="nomatch">
+<br/><hr style="margin:0px; padding:0px" />
+<$set name=page filter="[[$:/temp/state/page]get[$ctiddler$]compare:number:lteq[$pages$]]" emptyValue="1">
+<$set name=startEntry filter="[<page>multiply[$pagelimit$]subtract[$pagelimit$]add[1]]">
+<$set name=endEntry filter="[<page>multiply[$pagelimit$]]">
+<div class=riz><div style="min-width:800px !important"><span class=page-nav>
+<span class=list style="margin-top:10px; display:inline-block;">Showing <<startEntry>> to 
+<$reveal text=<<page>> default="$pages$" type=match><<total>></$reveal>
+<$reveal text=<<page>> default="$pages$" type=nomatch><<endEntry>></$reveal> of <<total>> 
+<$reveal text="$plural$" default="s" type=match>$label$s</$reveal>
+<$reveal text="$plural$" default="s" type=nomatch>$plural$</$reveal>
+</span>
+<span class=list style="float:right"><$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo="1">First</$button> 
+<$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo={{{ [[$:/temp/state/page]field:$ctiddler$[1]then[1]] ~[[$:/temp/state/page]get[$ctiddler$]subtract[1]] }}}>Previous</$button>
+<$set name=lower filter="[<page>subtract[6]]">
+<$set name=upper filter="[<page>add[$pagelimit$]]"> 
+<$list filter="[range[1,$pages$]]" variable=index counter=list-item2>
+<$reveal text=<<page>> default=<<list-item2>> type=match>
+<$button class=pagebutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><b><<list-item2>></b></$button>
+</$reveal>
+<$reveal text=<<page>> default=<<list-item2>> type=nomatch>
+<$reveal default=<<page>> text="8" type="lt">
+<$reveal default=<<list-item2>> text="10" type="lteq">
+<$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button>
+</$reveal>
+</$reveal>
+<$reveal default=<<page>> text="7" type="gt">
+<$reveal default=<<list-item2>> text=<<lower>> type="gteq">
+<$reveal default=<<list-item2>> text=<<upper>> type="lteq">
+<$button class=hoverbutton set="$:/temp/state/page!!$ctiddler$" setTo=<<list-item2>>><<list-item2>></$button>
+</$reveal></$reveal></$reveal></$reveal></$list>
+</$set></$set>
+<$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo={{{ [[$:/temp/state/page]field:$ctiddler$[$pages$]then[$pages$]] ~[<page>add[1]] }}}> Next</$button> <$button class=sppagebutton set="$:/temp/state/page!!$ctiddler$" setTo="$pages$"> Last</$button>
+</span></span></div></div></$set></$set></$set></$reveal></$set>
+</div>
+\end
+
+\define pagination-pro2(filter, label, plural, template, countPerDetail, smooth, top, maxfield, max)
+<$set name=templatefilter value="""$filter$""">
+<$set name=numb value="$max$" emptyValue={{$maxfield$}}>
+<$set name=topbar filter="[[$top$]match[enabled]then[enabled]else[]]"><$set name=lbl filter="[[$label$]match[]then{$template$!!label}else[$label$]]"><$set name=pl filter="[[$plural$]match[]then{$template$!!plural}else[$plural$]]"><$set name=entriesPerPage value=<<numb>> emptyValue="6"><$set name=total filter={{{ $filter$ +[count[]] }}}><$set name=pages filter="[<total>divide<entriesPerPage>ceil[]]"><$reveal text=<<pages>> default="0" type=match>
+
+<$set name=noOfRowsPerPage filter="[<entriesPerPage>divide[$countPerDetail$]ceil[]]">
+<$macrocall $name=pagelist-pro filter="""$filter$""" label=<<lbl>> plural=<<pl>> pre={{$template$!!header}} post={{$template$!!footer}} navlocation=<<topbar>> template={{$template$!!text}} pages="1" pagelimit=<<entriesPerPage>> noOfRowsPerPage=<<noOfRowsPerPage>> ctiddler={{{ [{!!title}slugify[]] }}} smooth="$smooth$" />
+</$set>
+</$reveal><$reveal text=<<pages>> default="0" type=nomatch>
+<$set name=noOfRowsPerPage filter="[<entriesPerPage>divide[$countPerDetail$]ceil[]]">
+<$macrocall $name=pagelist-pro filter="""$filter$""" label=<<lbl>> plural=<<pl>> pre={{$template$!!header}} post={{$template$!!footer}} navlocation=<<topbar>> template={{$template$!!text}} itemsPerRow="$countPerDetail$" pages=<<pages>> pagelimit=<<entriesPerPage>> noOfRowsPerPage=<<noOfRowsPerPage>> ctiddler={{{ [{!!title}slugify[]] }}} smooth="$smooth$" />
+</$set>
+</$reveal></$set></$set></$set></$set></$set></$set></$set></$set>
+\end
+
+\define eventgridloop-pro(tilefilter, loop, template, max)
+<$macrocall $name=pagination-pro2 filter="$tilefilter$" template="$template$" label="" plural="" countPerDetail="$(countPerDetail)$" smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} maxfield={{$template$!!max}} max="$max$" />
+\end
+
+\define eventgridview-pro(tilefilter, template:"$:/plugins/cls/mk/pagination/template/eventgridview", max)
+<div style="position: relative;">
+<$set name=countPerDetail value="3">
+<$set name=numberOfEvents filter="$tilefilter$ +[count[]]">
+<$set name=loop filter="[<numberOfEvents>divide<countPerDetail>ceil[]]">
+<$macrocall $name=eventgridloop-pro tilefilter="$tilefilter$" loop=<<loop>> template="$template$" max="$max$" />
+</$set></$set></$set></div>
+\end
+
+\define showtaskprojects()
+<$list filter="[all[current]tags[]filter<py-all-projects-and-subprojects-filter>]" emptyMessage="Task not assigned to a project."><$link to={{!!title}} overrideClass="py-project-link"/></$list>
+\end
+
+\define spotlightshow(title, caption, width:"100%", ribbon:"")
+<$button class="tc-btn-invisible" style="max-width: $width$" tag="div" actions="""
+<$action-spotlight
+	$images="[[$title$]]"
+	$start="[[$title$]]"
+   $labels="[[$caption$]]"
+/>"""><div style="max-width: $width$" class=ribbon-box><$reveal text="$ribbon$" default="" type=nomatch><div class=ribbon>{{!!ribbon}}</div></$reveal>{{!!image}}</div></$button>
+\end
+
+\define showhelpbutton(type)
+<div class="py-right-aligned"><$button class=<<tv-config-toolbar-class>> tooltip="Help"><$macrocall $name="showhelp" helppath={{$:/config/cls/mk/collection!!help-path}} section="#mk-$type$" />{{$:/plugins/nico/projectify/images/info}} <<lingo Help>></$button></div><br/>
+\end
+
+\define showhelp(helppath: "https://clsturgeon.github.io/MemoryKeeper/" section: "")
+<$action-sendmessage $message="tm-open-external-window" $param="$helppath$$section$" windowName="_tiddlywiki" />
+\end
+
+\define sumMonth(event, month) <$count filter="[tag[$event$]regexp:date[^....-$month$]]"/>
+
+\define displayage(showage:"", label="" footer:"")
+<$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]trim[]limit[1]]"><$reveal text="" default=<<birthdate>> type=nomatch><$set name="deathevent" filter="[tag[death]tag[event]contains:people{!!title}get[title]limit[1]]"><$reveal text="" default=<<deathevent>> type=nomatch><$set name="deathdate" filter="[tag[death]tag[event]contains:people{!!title}get[date]trim[]limit[1]]">$label$<$macrocall $name="getAge" birth=<<birthdate>> death=<<deathdate>> />$footer$</$set></$reveal><$reveal text="" default=<<deathevent>> type=match><$reveal text="show" default={{$:/config/cls/collection!!showage}} type=match>$label$<$macrocall $name="getAge" birth=<<birthdate>> death=<<now "YYYY-0MM-0DD">> /> (now)$footer$</$reveal><$reveal text="show" default={{$:/config/cls/collection!!showage}} type=nomatch><$reveal text="show" default="$showage$" type=match>$label$<$macrocall $name="getAge" birth=<<birthdate>> death=<<now "YYYY-0MM-0DD">> /> (now)$footer$</$reveal></$reveal></$reveal></$set></$reveal></$set>
+\end
+
+\define displayageInYears(showage:"")
+<$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]trim[]limit[1]]"><$reveal text="" default=<<birthdate>> type=nomatch><$set name="deathevent" filter="[tag[death]tag[event]contains:people{!!title}get[title]limit[1]]"><$reveal text="" default=<<deathevent>> type=nomatch><$set name="deathdate" filter="[tag[death]tag[event]contains:people{!!title}get[date]trim[]limit[1]]"><$macrocall $name="getAgeInYears" birth=<<birthdate>> death=<<deathdate>> /></$set></$reveal><$reveal text="" default=<<deathevent>> type=match><$reveal text="show" default={{$:/config/cls/collection!!showage}} type=match>age <$macrocall $name="getAgeInYears" birth=<<birthdate>> death=<<now "YYYY-0MM-0DD">> /> (now)</$reveal><$reveal text="show" default={{$:/config/cls/collection!!showage}} type=nomatch><$reveal text="show" default="$showage$" type=match><$macrocall $name="getAgeInYears" birth=<<birthdate>> death=<<now "YYYY-0MM-0DD">> /> (now)</$reveal></$reveal></$reveal></$set></$reveal></$set>
+\end
+
+\define bookelement(title, tagg, singlelabel, plurallabel)
+<div class="mk-print-title">$title$</div>
+<span class="tc-subtitle">There are <$count filter="[tag[$tagg$]sort[title]]"/> <$reveal text="" default="$plurallabel$" type=match>$singlelabel$s</$reveal><$reveal text="" default="$plurallabel$" type=nomatch>$plurallabel$</$reveal>.</span><br/>
+<div class=events style="padding-top:5px; float:right;">
+<$button class=mk-ro><$action-sendmessage $message="tm-new-tiddler" title="New e-book $singlelabel$" tags="$tagg$" />{{$:/core/images/new-button}} e-book $singlelabel$</$button></div>
+<div class="list"><$list filter="[tag[$tagg$]sort[title]]">
+<$link to=<<currentTiddler>>><$view field='title'/></$link><br/>
+<div style="margin-left: 20px;overflow:hidden; max-height:300px"><div style="display:block;  transform:scale(0.50); transform-origin:top left;"><$transclude mode="block" tiddler=<<currenttiddler>>/></div></div><br />
+</$list></div>
+\end
+
+\define privateobjects(tagg, plurallabel, template: "", max: "10")
+<$reveal text="$template$" default="" type=match>
+<span class="tc-subtitle">There are <$count filter="[tag[private]tag[$tagg$]]"/> private $plurallabel$.</span><br/><div class=events>
+<$list filter="[tag[private]tag[$tagg$]sort[title]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list></div>
+</$reveal>
+<$reveal text="$template$" default="" type=nomatch><$macrocall $name=pagination-pro filter="[tag[private]tag[$tagg$]sort[title]]"  template="$template$" countPerDetail={{$:/config/References/searchstrings!!$max$-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} /></$reveal>
+\end
+
+\define offroadobjects(tagg, plurallabel)
+<span class="tc-subtitle">There are <$count filter="[tag[off-road]tag[$tagg$]]"/> off-road $plurallabel$.</span><br/><div class=events>
+<$list filter="[tag[off-road]tag[$tagg$]sort[title]]"><$link to=<<currentTiddler>>><$view field='title'/></$link><br/></$list></div>
+\end
+
+\define offroadobjects-pro(tagg, plurallabel, template)
+<$macrocall $name=pagination-pro filter="[tag[off-road]tag[$tagg$]!has[draft.of]sort[title]]" template="$template$" countPerDetail={{$:/config/References/searchstrings!!$tagg$-max}} smooth={{$:/config/References/searchstrings!!pagination-smooth}} top={{$:/config/References/searchstrings!!pagination-top}} />
+\end
+
+\define photogridloop(photofilter, loop)
+<$list filter="[range[0,$loop$]]" variable=index counter=list-item>
+<$set name=rindex filter="[[$(countPerDetail)$]multiply<index>]">
+<div style="width:100%" class="grid-container">
+<$list filter="$photofilter$ +[rest<rindex>] +[limit[$(countPerDetail)$]]">
+<div class="grid-element ribbon-box"><$reveal text={{!!ribbon}} default="" type=nomatch><div class=ribbon>{{!!ribbon}}</div></$reveal>
+<$reveal state="!!image" type="nomatch" text=""><div style="margin-left: 10px; margin-right: 10px;"><$reveal type="nomatch" state="!!thumbnail" text=""><$link tooltip={{!!title}} to=<<currentTidder>>><$transclude mode="block" field="thumbnail"/></$link><$reveal type="nomatch" state="!!caption" text=""><div class="phototitle"><$transclude mode="inline" field="caption"/><$reveal type="nomatch" state="!!date" text=""> ({{!!date}})</$reveal><$reveal type="nomatch" state="!!time" text=""> ({{!!time}})</$reveal><br/></div></$reveal><$reveal type="nomatch" state="!!photocaption" text=""><div class="photocaption"><$transclude mode="inline" field="photocaption"/></div></$reveal><$reveal type="nomatch" state="!!photographer" text=""><div class="photographercaption">Photograph by <$list filter={{!!photographer}}><$link to=<<currentTiddler>>><<toc-caption>></$link></$list><$reveal type="nomatch" state="!!camera" text=""> ({{!!camera}})</$reveal><br/></div></$reveal></$reveal>
+<$reveal type="match" state="!!thumbnail" text=""><$link to=<<currentTidder>>><$transclude mode="block" field="image"/></$link><$reveal type="nomatch" state="!!caption" text=""><div class="phototitle"><$transclude mode="inline" field="caption"/><$reveal type="nomatch" state="!!date" text=""> ({{!!date}})</$reveal><$reveal type="nomatch" state="!!time" text=""> ({{!!time}})</$reveal><br/></div></$reveal><$reveal type="nomatch" state="!!photocaption" text=""><div class="photocaption"><$transclude mode="inline" field="photocaption"/></div></$reveal><$reveal type="nomatch" state="!!photographer" text=""><div class="photographercaption" style="align-text: left !important;">Photograph by <$list filter={{!!photographer}}><$link to=<<currentTiddler>>><<toc-caption>></$link></$list><$reveal type="nomatch" state="!!camera" text=""> ({{!!camera}})</$reveal><br/></div></$reveal></$reveal></div></$reveal>
+</div></$list></div></$set></$list>
+\end
+
+\define photogridview(photofilter)
+<div style="position: relative; width:100%">
+<$reveal default={{$:/info/browser/screen/width}} text="800" type="gteq">
+<$set name=countPerDetail value="3"><$set name=numberOfEvents filter="$photofilter$ +[count[]]"><$set name=loop filter="[<numberOfEvents>divide<countPerDetail>]">
+<$macrocall $name=photogridloop photofilter="$photofilter$" loop=<<loop>> />
+</$set></$set></$set></$reveal>
+<$reveal default={{$:/info/browser/screen/width}} text="799" type="lteq">
+<$set name=countPerDetail value="1"><$set name=numberOfEvents filter="$photofilter$ +[count[]]"><$set name=loop filter="[<numberOfEvents>divide<countPerDetail>]">
+<$macrocall $name=photogridloop photofilter="$photofilter$" loop=<<loop>> />
+</$set></$set></$set></$reveal></div>
+\end
+
+\define photocolview(photofilter)
+@@.twocolumns
+<div class="events">
+<$list filter="$photofilter$"><div class="keep"  style="position: relative;">
+<$link to=<<currentTiddler>>><$view field='title'/><br/><$reveal state="!!image" type="nomatch" text=""><div style="margin-left: 20px; overflow:hidden; max-height:150px; position:relative;"><$reveal type="nomatch" state="!!thumbnail" text=""><div style="position:relative; transform:scale(0.60); transform-origin:top left;max-height:150px;"><$transclude mode="block" field="thumbnail"/></div></$reveal><$reveal type="match" state="!!thumbnail" text=""><div style="position:relative; transform:scale(0.50); transform-origin:top left;max-height:150px;"><$transclude mode="block" field="image"/></div></$reveal></div></$reveal></$link>
+<div style="margin-left:20px; position:relative;">
+<$list filter={{!!people}}>
+<$link to=<<currentTiddler>>><$view field='title'/></$link><br/>
+</$list>
+<div>{{!!event}}</div>
+<div>{{!!place}}</div>
+</div><br /></div></$list></div>@@
+\end
+
+\define encodeurl(t)
+<<makedatauri """$t$""" "text/plain">>
+\end
+
+\define showexttargetlink(link)
+<a href="$link$" class="tc-tiddlylink-external" target="$link$">$link$</a>
+\end
+
+\define showtiddlerlink(link,tiddler)
+<a href="$link$#$tiddler$" class="tc-tiddlylink-external" target="$link$">$link$</a>
+\end
+
+\define showextlink(link)
+[ext[$link$]]
+\end
+
+\define showexternallink(indexName)
+<$set name="v" value={{ExternalProjects##$indexName$}}>
+<$macrocall $name=showexttargetlink link=<<v>>/>
+</$set>
+\end
+
+\define showexternaltiddler(indexName,tiddler)
+<$set name="v" value={{ExternalProjects##$indexName$}}><$macrocall $name=showtiddlerlink link=<<v>> tiddler="$tiddler$" /></$set>
+\end
+
+\define breakcaption(caption)
+<$wikify name=line text="""{{{[[$caption$]search-replace[ (],[<br/> (]]}}}""" >
+<<line>></$wikify>
+\end
+
+\define tilegridview(tilefilter)
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))"><$list filter="$tilefilter$"><li style="margin-top: 0rem !important;"><div style="margin-left: 10px; margin-right: 10px;"><$link to=<<currentTidder>>><center><div style="width:270px; height:270px; overflow:hidden">{{!!image}}</div></center></$link><div style="width: 100%; color: #71382a; font-size: 20px;"><center><$reveal text="" default={{!!caption}} type=nomatch>{{!!caption}}</$reveal><$reveal text="" default={{!!caption}} type=match>{{!!title}}</$reveal></center></div><div style="width: 100%; text-align: left !important; font-size: 12px !important;">{{!!description}}</div><br/><br/></div></li></$list></main></ul></div>
+\end
+
+\define showbanner(text)
+<div style="width: 100%; min-height: 55px; background-color: $(themecolor)$; color: white; font-size: 26px"><center><div class="banner" style="position: relative; top:8px; color: white; font-size: 26px">$text$</div></center></div>
+\end
+
+\define textbanner(text)
+<$set name="themecolor" tiddler="$:/config/cls/collection" field="theme-color" emptyValue="#195178"><<showbanner "$text$">></$set>
+\end
+
+\define showbuttonbanner()
+<div style="min-width: 50%; min-height: 55px; background-color: $(themecolor)$;"><center><div class="banner" style="position: relative; top:10px; color: white; font-size: 26px"><$link to=<<currentTidder>>>{{!!caption}}</$link></div></center></div>
+\end
+
+\define bannerbutton(buttonfilter)
+<$set name="themecolor" tiddler="$:/config/cls/collection" field="theme-color" emptyValue="#195178"><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))"><$list filter="$buttonfilter$"><li style="margin-top: 0rem !important;"><div style="margin-left: 10px; margin-right: 10px;"><center><<showbuttonbanner>></center></div></li></$list></main></ul></$set>
+\end
+
+\define showshortbuttonbanner()
+<div style="min-width: 50%; min-height: 45px; background-color: $(themecolor)$;"><center><div class="banner" style="position: relative; top:8px; color: white; font-size: 19px"><$link to=<<currentTidder>>>{{!!caption}}</$link></div></center></div>
+\end
+
+\define shortbannerbutton(buttonfilter)
+<$set name="themecolor" tiddler="$:/config/cls/collection" field="theme-color" emptyValue="#195178"><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))"><$list filter="$buttonfilter$"><li style="margin-top: 0rem !important;"><div style="margin-left: 10px; margin-right: 10px;"><center><<showshortbuttonbanner>></center></div></li></$list></main></ul></$set>
+\end
+
+\define eventgridloop(tilefilter, loop)
+<$list filter="[range[0,$loop$]]" variable=index counter=list-item>
+<$set name=rindex filter="[[$(countPerDetail)$]multiply<index>]">
+<div class="grid-container">
+<$list filter="$tilefilter$ +[rest<rindex>] +[limit[$(countPerDetail)$]]">
+<div class="grid-element ribbon-box"><$reveal text={{!!ribbon}} default="" type=nomatch><div class=ribbon>{{!!ribbon}}</div></$reveal>
+<center><$link to=<<currentTidder>>>{{!!image}}</$link></center>
+<div style="width: 100%; color: #71382a; font-size: 16px;">
+<center><$reveal text="" default={{!!icon}} type=nomatch><span class=searchicon><$transclude tiddler={{!!icon}}/></span></$reveal><$reveal state="!!pdf" type="nomatch" text="">[img width=16px [pdf]]<br/></$reveal><$reveal text="" default={{!!image}} type=nomatch><$reveal text="" default={{!!date}} type=nomatch>{{!!date}}<br/></$reveal><$reveal text="" default={{!!caption}} type=nomatch>{{!!caption}}</$reveal><$reveal text="" default={{!!caption}} type=match>{{!!title}}</$reveal></$reveal><$reveal text="" default={{!!image}} type=match><$link to=<<currentTidder>>><$reveal text="" default={{!!date}} type=nomatch>{{!!date}}<br/></$reveal><$reveal text="" default={{!!caption}} type=nomatch>{{!!caption}}</$reveal><$reveal text="" default={{!!caption}} type=match>{{!!title}}</$reveal></$link></$reveal>
+</center></div>
+<div style="width: 100%; font-size: 12px !important;">
+<div style="text-align:left">
+{{!!description}}
+</div></div><br/><br/></div></$list></div></$set></$list>
+\end
+
+\define eventgridview(tilefilter)
+<div style="position: relative;">
+<$reveal default={{$:/info/browser/screen/width}} text="800" type="gteq">
+<$set name=countPerDetail value="3">
+<$set name=numberOfEvents filter="$tilefilter$ +[count[]]">
+<$set name=loop filter="[<numberOfEvents>divide<countPerDetail>]">
+<$macrocall $name=eventgridloop tilefilter="$tilefilter$" loop=<<loop>> />
+</$set></$set></$set>
+</$reveal>
+<$reveal default={{$:/info/browser/screen/width}} text="800" type="lteq">
+<$set name=countPerDetail value="1">
+<$set name=numberOfEvents filter="$tilefilter$ +[count[]]">
+<$set name=loop filter="[<numberOfEvents>divide<countPerDetail>]">
+<$macrocall $name=eventgridloop tilefilter="$tilefilter$" loop=<<loop>> />
+</$set></$set></$set></$reveal></div>
+\end
+
+\define genericgridview(tilefilter)
+<$set name="themecolor" tiddler="$:/config/cls/collection" field="theme-color" emptyValue="#195178">
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))"><$list filter="$tilefilter$"><li style="margin-top: 0rem !important;"><center><div style="position:relative; margin-right: 20px; height: 270px; overflow: hidden"><div class="ellipsis2" style="width: 100%; height:58px; overflow:hidden; color: <<themecolor>>; font-size: 20px; padding: 5px 5px 5px 5px"><$link to=<<currentTidder>>><$reveal text="" default={{!!caption}} type=nomatch>{{!!caption}}</$reveal><$reveal text="" default={{!!caption}} type=match>{{!!title}}</$reveal></$link></div><$reveal text="" default={{!!date}} type=nomatch><center><b>{{!!date}}</b></center></$reveal><div class="ellipsis3" style="width: 100%; padding: 5px 5px 5px 5px; text-align: left; height:52px; overflow: hidden; font-size: 13px !important;"><$reveal text="" default={{!!description}} type="nomatch">{{!!description}}</$reveal><$reveal text="" default={{!!description}} type="match"><$reveal text="" default={{!!text}} type="nomatch"><$view field="text" format="text"/></$reveal><$reveal text="" default={{!!text}} type="match"><$view field="text" format="postnote"/></$reveal></$reveal></div><br/><br/></div></center></li></$list></main></ul></div></$set>
+\end
+
+\define imagegridview(tilefilter)
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr))"><$list filter="$tilefilter$"><li style="margin-top: 0rem !important;"><div style="margin-right: 20px;"><div><$link to=<<currentTidder>>><$transclude mode="block" tiddler=<<currentTiddler>>/></$link></div><div style="width: 100%; color: #71382a; font-size: 12px;"><center>{{!!title}}</center></div></div></li></$list></main></ul></div>
+\end
+
+\define AgeStat()
+<$list filter="[tag[death]tag[event]sort[date]]"><$list filter={{!!people}} counter=people><$list filter="[all[current]$(personfilter)$"><$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]limit[1]]"><$set name="deathdate" filter="[tag[death]tag[event]contains:people{!!title}get[date]limit[1]]">
+<$reveal text="" type="nomatch" default=<<birthdate>> >
+<$reveal text="" type="nomatch" default=<<deathdate>> >=<$macrocall $name="getAgeInYears" birth=<<birthdate>> death=<<deathdate>> /></$reveal></$reveal></$set></$set></$list></$list></$list> +[$(stat)$[]round[]]
+\end
+
+\define ShowStats(filtering)
+<$list variable=result filter="""$filtering$"""><<result>></$list>
+\end
+
+\define showicon(icon, tooltip)
+<span class="pview" title="$tooltip$"><$link $to="$tooltip$">{{||$:/core/ui/TiddlerIcon}}</$link></span>
+\end
+
+\define showjusttheicon(icon, tooltip)
+<span class="pview" title="$tooltip$"><$link $to="$tooltip$"><$transclude tiddler="$icon$"/></$link></span>
+\end
+
+\define showticon(icon, tooltip)
+<$reveal text="$icon$" default="" type=nomatch><span class="tview" title="$tooltip$"><$link $to="$tooltip$">{{||$:/core/ui/TiddlerIcon}}</$link></span></$reveal>
+\end
+
+\define showaddress(format: "",style: "")
+<$link to={{!!title}}><div style="$style$"><$reveal text="$format$" default="full" type=match><$reveal text={{!!address1}} default="" type=nomatch>{{!!address1}}<br/></$reveal><$reveal text={{!!address2}} default="" type=nomatch>{{!!address2}}<br/></$reveal></$reveal><$reveal text={{!!locality}} default="" type=nomatch>{{!!locality}}, </$reveal><$reveal text={{!!citytownvillage}} default="" type=nomatch>{{!!citytownvillage}}, </$reveal><$reveal text={{!!region}} default="" type=nomatch>{{!!region}}</$reveal><$reveal text={{!!addresscountry}} default="" type=nomatch><br/>{{!!addresscountry}}</$reveal><$reveal text={{!!postalcode}} default="" type=nomatch> {{!!postalcode}}</$reveal></div></$link>
+\end
+
+\define showbirthicon(person)
+<$list filter="[tag[birth]tag[event]contains:people[$person$]get[place]enlist-input[]] [tag[birth]tag[event]contains:people[$person$]has[place]parentplaces[date],[clean]] +[unique[]each[icon]]">
+<$macrocall $name=showjusttheicon icon={{!!icon}} tooltip={{!!title}}/>
+</$list><$list filter="[is[current]tag[contact]]" variable=none><$list filter="[enlist{!!place}]"><$macrocall $name=showaddress style="float:right; text-align:right;max-width:180px;max-height:65px; overflow:hidden;" /></$list></$list>
+\end
+
+\define showplaceicons(event)
+<$list filter="[[$event$]has[place]parentplaces[date],[clean]has[icon]] [[$event$]has[place]get[place]enlist-input[]tag[country]has[icon]] +[unique[]each[icon]]"><$macrocall $name=showjusttheicon icon={{!!icon}} tooltip={{!!title}}/></$list>
+\end
+
+\define showname2(caption)
+<$reveal type="nomatch" state="!!caption" text=""><$macrocall $name="getName" caption="$caption$" /></$reveal><$reveal type="match" state="!!caption" text=""><$view field="title"/></$reveal>
+\end
+
+\define showdates2(person, caption)
+<$set name="showfulldate" tiddler="$:/config/cls/collection" field="pedigreedate" emptyValue="">
+<$reveal text="" type="match" default=<<showfulldate>>>
+<$set filter="[[$person$]search:caption[(]]" name=useDate>
+<$reveal text=<<useDate>> default="" type=match>(<$list filter="[tag[birth]tag[event]contains:people[$person$]]">{{!!date}}</$list> - <$list filter="[tag[death]tag[event]contains:people[$person$]]">{{!!date}}</$list>)</$reveal><$reveal text=<<useDate>> default="" type=nomatch><$macrocall $name="getSubCaption" caption="$caption$" /></$reveal></$set></$reveal><$reveal text="fulldate" type="match" default=<<showfulldate>>>
+(<$list filter="[tag[birth]tag[event]contains:people[$person$]]">{{!!date}}</$list> - <$list filter="[tag[death]tag[event]contains:people[$person$]]">{{!!date}}</$list>)</$reveal><$reveal text="captiondate" type="match" default=<<showfulldate>>>
+<$macrocall $name="getSubCaption" caption="$caption$" /></$reveal>
+</$set>
+\end
+
+\define showicon2(icon, tooltip)
+<span class="ptreeview" title="$tooltip$"><$link $to="$tooltip$">{{||$:/core/ui/TiddlerIcon}}</$link></span>
+\end
+
+\define xtree(root, ctn:"0")
+<$reveal type="lt" default="$ctn$" text="30">
+<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link> <$macrocall $name=displayage showage={{!!showage}} /></summary>
+<div class="outer">
+<$list filter="[enlist{$root$!!father}]">
+<$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+<div class="inner"><$list filter="[[$ctn$]add[1]]" variable=newctn><$macrocall $name=xtree root=<<currentTiddler>> ctn=<<newctn>> /></$list></div>
+</$list></$list>
+<$list filter="[enlist{$root$!!mother}]">
+<$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+<div class="inner"><$list filter="[[$ctn$]add[1]]" variable=newctn><$macrocall $name=xtree root=<<currentTiddler>> ctn=<<newctn>> /></$list></div></$list></$list></div>
+</details></$reveal>
+\end
+
+\define placetree(root, ctn:"0")
+<$reveal type="lt" default="$ctn$" text="30">
+<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link>{{!!title}} ({{!!foundingdate}} - {{!!closingdate}})</$link></summary>
+<div class="outer">
+<$list filter="[tag[place]contains:place{!!title}]">
+<$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+<div class="inner"><$list filter="[[$ctn$]add[1]]" variable=newctn><$macrocall $name=placetree root=<<currentTiddler>> ctn=<<newctn>> /></$list></div></$list></$list></div>
+</details><$reveal>
+\end
+
+\define ytree(root, ctn:"0")
+<$reveal type="lt" default="$ctn$" text="30">
+<details><summary> <$macrocall $name="showicon2" icon={{!!icon}} tooltip={{!!title}}/> <$link><$macrocall $name=showname2 caption={{!!caption}} /> <$macrocall $name=showdates2 person={{!!title}} caption={{!!caption}}/></$link> <$macrocall $name=displayage showage={{!!showage}} /></summary>
+<div class="outer">
+<$list filter="[is[current]tag[male]]">
+<$list filter="[tag[person]contains:father[$root$]]">
+<$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+<div class="inner"><$list filter="[[$ctn$]add[1]]" variable=newctn><$macrocall $name=ytree root=<<currentTiddler>> ctn=<<newctn>> /></$list></div>
+</$list></$list></$list>
+<$list filter="[is[current]tag[female]]">
+<$list filter="[tag[person]contains:mother[$root$]]">
+<$list filter="[enlist<currentTiddler>limit[1]then<currentTiddler>]" emptyMessage='<$link/><br>'><!-- inner list -->
+<div class="inner"><$list filter="[[$ctn$]add[1]]" variable=newctn><$macrocall $name=ytree root=<<currentTiddler>> ctn=<<newctn>> /></$list></div></$list></$list></$list></div>
+</details></$reveal>
+\end
+
+\define showattentionnotes(filter)
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="width:100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 280px))"><$list filter="$filter$ -[has[draft.of]] +[sort[title]]">
+<li style="margin-top: 0rem !important;">
+<$macrocall $name=showpostnote title={{!!title}} note={{!!postnote}} colour="yellow" post="" link={{!!title}} />
+</li></$list></main></ul></div>
+\end
+
+\define showpostnote(title, note, colour, style, post, link)
+<div style="height: 225px; $style$"><div class="pncontainer"><div class="container-inner"><div class="pinit-container"><div class="pinit-outer"><div class="pinit"><svg width="0" height="0"><defs><clipPath id="stickyClip" clipPathUnits="objectBoundingBox"><path d="M 0 0 Q 0 0.69, 0.03 0.96 0.03 0.96, 1 0.96 Q 0.96 0.69, 0.96 0 0.96 0, 0 0" stroke-linejoin="round" stroke-linecap="square" /></clipPath></defs></svg><div class="pinit-content-$colour$"><$reveal text="$post$" default="" type=nomatch><div style="position: absolute; right: 14px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="delete post note" ><span class="searchicon" title="delete post note"><$transclude tiddler="x.png" /></span><$action-deletefield tiddler={{!!title}} $field="postnote" /></$button></div></$reveal><$reveal text="$post$" default="" type=match><$list filter="[is[current]tag[done]]"><div style="position: absolute; right: 14px; top: 22px; color: rgba(0, 0, 0, 0.55);"><span class="searchicon" title="task complete"><$transclude tiddler="checkmark.png" /></span></div></$list></$reveal><br/><center><span class="searchicon"><$transclude tiddler={{!!icon}} /></span><$reveal text="$link$" default="" type=match>$title$</$reveal><$reveal text="$link$" default="" type=nomatch><$link to="$link$">$title$</$link></$reveal></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small; text-align: left !important"><<__note__>></div></div></div></div></div></div></div></div>
+\end
+
+\define appendDescDue() 
+<center><strong>due: <$view field="due" format="date" template="DDth MMM YYYY" /></strong></center><br/>
+<$wikify name=ntext text={{!!postnote}} output=html><<ntext>></$wikify>
+\end
+
+\define showtasksasnotes(due, filter)
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="width:100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 280px))">
+<$vars day=<<__due__>>>
+<$list filter="$filter$ -[has[draft.of]] +[sort[title]]">
+<li style="margin-top: 0rem !important;">
+<$reveal text={{!!priority}} default="3" type=match><$macrocall $name=showpostnote title={{!!title}} note=<<appendDescDue>> colour="urgent" link={{!!title}} /></$reveal>
+<$reveal text={{!!priority}} default="2" type=match><$macrocall $name=showpostnote title={{!!title}} note=<<appendDescDue>> colour="important" link={{!!title}} /></$reveal>
+<$reveal text={{!!priority}} default="1" type=match><$macrocall $name=showpostnote title={{!!title}}renote=<<appendDescDue>> colour="review" link={{!!title}} /></$reveal>
+<$reveal text={{!!priority}} default="" type=match><$macrocall $name=showpostnote title={{!!title}} note=<<appendDescDue>> colour="nopriority " link={{!!title}} /></$reveal>
+</li></$list></$vars></main></ul></div>
+\end
+
+\define showpinnote(entity, title, todo, other)
+<<showthenote "$todo$ $other$ [tag[pin-it]contains:$entity$[$title$]] +[tag[pin-it]] -[tag[done]] -[has[draft.of]] +[sort[title]!sort[priority]]">>
+\end
+
+\define showthenote(ofilter)
+<div><ul style="list-style: none; padding-left:0; max-width: 100% !important"><main style="width:100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 280px))"><$list filter="$ofilter$"><$set name=isnote filter="[is[current]tag[todo]]"><li style="margin-top: 0rem !important;"><div class="pncontainer"><div class="container-inner"><div class="pinit-container"><div class="pinit-outer"><div class="pinit"><svg width="0" height="0"><defs><clipPath id="stickyClip" clipPathUnits="objectBoundingBox"><path d="M 0 0 Q 0 0.69, 0.03 0.96 0.03 0.96, 1 0.96 Q 0.96 0.69, 0.96 0 0.96 0, 0 0" stroke-linejoin="round"
+stroke-linecap="square"m /></clipPath></defs></svg><$set name=istask filter="[is[current]tag[todo]!tag[done]]"><$reveal text=<<istask>> default="" type=nomatch><$reveal text={{!!priority}} default="3" type=match><div class="pinit-content-urgent"><div style="position: absolute; right: 16px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="Unpin" ><span class="searchicon" title="Unpin"><$transclude tiddler="$:/plugins/cls/mk/images/pin" /></span><$action-listops tiddler={{!!title}} $field="tags" $subfilter="-pin-it"/></$button></div><br/><center><$link to={{!!title}}>{{!!title}}</$link></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small">{{||$:/plugins/cls/mk/ui/todo/TodoItem/WithFeaturesOpen/Pin-it}}</div></div></$reveal><$reveal text={{!!priority}} default="2" type=match><div class="pinit-content-important"><div style="position: absolute; right: 16px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="Unpin" ><span class="searchicon" title="Unpin"><$transclude tiddler="$:/plugins/cls/mk/images/pin" /></span><$action-listops tiddler={{!!title}} $field="tags" $subfilter="-pin-it"/></$button></div><br/><center><$link to={{!!title}}>{{!!title}}</$link></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small">{{||$:/plugins/cls/mk/ui/todo/TodoItem/WithFeaturesOpen/Pin-it}}</div></div></$reveal><$reveal text={{!!priority}} default="1" type=match><div class="pinit-content-review"><div style="position: absolute; right: 16px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="Unpin" ><span class="searchicon" title="Unpin"><$transclude tiddler="$:/plugins/cls/mk/images/pin" /></span><$action-listops tiddler={{!!title}} $field="tags" $subfilter="-pin-it"/></$button></div><br/><center><$link to={{!!title}}>{{!!title}}</$link></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small">{{||$:/plugins/cls/mk/ui/todo/TodoItem/WithFeaturesOpen/Pin-it}}</div></div></$reveal><$reveal text={{!!priority}} default="" type=match><div class="pinit-content-nopriority"><div style="position: absolute; right: 16px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="Unpin" ><span class="searchicon" title="Unpin"><$transclude tiddler="$:/plugins/cls/mk/images/pin" /></span><$action-listops tiddler={{!!title}} $field="tags" $subfilter="-pin-it"/></$button></div><br/><center><$link to={{!!title}}>{{!!title}}</$link></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small">{{||$:/plugins/cls/mk/ui/todo/TodoItem/WithFeaturesOpen/Pin-it}}</div></div></$reveal></$reveal></$set><$reveal text=<<isnote>> default="" type=match><div class="pinit-content"><div style="position: absolute; right: 16px; top: 22px; color: rgba(0, 0, 0, 0.55);"><$button class="tc-btn-invisible tc-tiddlylink" tooltip="Unpin" ><span class="searchicon" title="Unpin"><$transclude tiddler="$:/plugins/cls/mk/images/pin" /></span><$action-listops tiddler={{!!title}} $field="tags" $subfilter="-pin-it"/></$button></div><br/><center><$link to={{!!title}}>{{!!title}}</$link></center><div style="display:block; padding: 5px 5px 5px 5px; font-size:small"><div style=" overflow: hidden; clip-path: url(#stickyClip);"><div style="padding-left:5px;padding-bottom:5px; padding-right: 5px;">{{!!description}}</div></div></div></div></$reveal></div></div></div></div></div></li></$set></$list></main></ul></div>
+\end
+
+\define showtemplatedetails(template)
+$template$
+\end
+
+\define radio-option-control(list, listvalue, tiddler, field, css, minwidth)
+<div style="overflow-x:auto"><div class="tc-tab-buttons" style="width:100% !important; display: flex; min-width: $minwidth$">
+<$list filter="$list$" counter=counter variable=listing><$set filter="$listvalue$ +[nth<counter>] +[limit[1]]" name=entryvalue>
+<$reveal text={{$tiddler$!!$field$}} default=<<entryvalue>> type="match" style="$css$"><$button class='tc-btn-invisible tc-tab-buttons tc-tab-selected' style='display:inline;height:30px;'><$action-setfield $tiddler="$tiddler$" $field$=<<entryvalue>> /><div><center><<listing>></center></div></$button></$reveal>
+<$reveal text={{$tiddler$!!$field$}} default=<<entryvalue>> type="nomatch" style="$css$"><$button class='tc-btn-invisible tc-tab-buttons' style='display:inline;height:30px;'><$action-setfield $tiddler="$tiddler$" $field$=<<entryvalue>> /><div><center><<listing>></center></div></$button></$reveal></$set></$list>
+</div></div>
+\end
+
+\define blood(person1, person2, short)
+<$macrocall $name="RelationshipCalc" person1name="""[[$person1$]]""" person2name="""$person2$""" short="$short$"/>
+\end

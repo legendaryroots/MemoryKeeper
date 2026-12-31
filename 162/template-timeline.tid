@@ -1,0 +1,56 @@
+created: 20210905124539438
+title: $:/plugins/cls/mk/template/timeline
+modified: 20260810153954648
+tags: $:/tags/mk
+tmap.id: fc2a2774-4fc2-496b-a5b5-f9057bccea07
+
+\define showage(eventdate,eventTitle)
+<$list filter={{!!tribe}}><$link to={{!!title}}>''{{!!title}}''</$link><br/></$list><$list filter={{!!organization}}><$link to={{!!title}}>''{{!!title}}''</$link><br/></$list>
+<$list filter={{!!people}}><$link to={{!!title}}><$reveal text="" default={{!!caption}} type=nomatch><$macrocall $name="getName" caption={{!!caption}} /></$reveal><$reveal text="" default={{!!caption}} type=match><$macrocall $name="getName" caption={{!!title}} /></$reveal></$link>
+<$list filter="[<__eventTitle__>!tag[birth]]" variable=none><$reveal text=<<hideage>> default="" type=match><$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!title}get[date]]"><$reveal type="nomatch" default="$eventdate$" text=""><$reveal type="nomatch" default=<<birthdate>> text=""><span style="font-weight: normal !important"> (age: <$macrocall $name=getAge birth=<<birthdate>> death="$eventdate$" />)</span></$reveal></$reveal></$set></$reveal></$list><br/></$list>
+<$list filter="[tag[event-role]contains:event[$eventTitle$]get[people]enlist-input[]sort[title]] +[unique[]]"><$link to={{!!title}}><$reveal text="" default={{!!caption}} type=nomatch><$macrocall $name="getName" caption={{!!caption}} /></$reveal><$reveal text="" default={{!!caption}} type=match><$macrocall $name="getName" caption={{!!title}} /></$reveal></$link>
+<$reveal text=<<hideage>> default="" type=match><$set name="birthdate" filter="[tag[birth]tag[event]contains:people{!!}get[date]]"><$reveal type="nomatch" default="$eventdate$" text=""><$reveal type="nomatch" default=<<birthdate>> text=""><span style="font-weight: normal !important"> (age: <$macrocall $name=getAge birth=<<birthdate>> death="$eventdate$title" />)</span></$reveal></$reveal></$set></$reveal>
+<$list filter="[tag[event-role]contains:event[$eventTitle$]contains:people{!!title}get[role]enlist-input[]sort[title]] +[unique[]]">
+<span style="font-weight: normal !important">{<$view field='title'/>} </span></$list><br/>
+</$list>
+\end
+
+\define tagtitle(tags)
+<<tag-pill "$tags$">>
+\end
+
+<div class="timeline-image ribbon-box" style="width:100%; background-color: transparent;"><$reveal text={{!!ribbon}} default="" type=nomatch><div class=ribbon style="">{{!!ribbon}}</div></$reveal>{{!!image}}<br/>
+<div class="item-link"><$list filter="[tag[$:/tags/mk/timeline]get[text]enlist-input[]]" variable=ptag><$list filter="[all[current]tag<ptag>]"><div style="float:right"><$macrocall $name=tagtitle tags=<<ptag>> /><$reveal text=<<ptag>> default="birth" type=match><$list filter="[<timelineperson>tag[person]]" variable=pp><$list filter="[<timelineperson>!match[]]" variable=none><$list filter="[all[current]!contains:people<timelineperson>]"> of child</$list></$list></$list></$reveal></div></$list></$list>
+<div class=surname style="position:relative;"><div style="z-index: 0; max-height:50px; overflow:hidden; text-align: left; position: absolute; top:-40px; left:0px; color:<<themecolor>>; font-size: 4vh; pointer-events:none;"><$reveal text={{!!subtitle}} default="" type=nomatch>{{!!subtitle}}</$reveal></div></div>
+
+<$link class="item-link"><$text text=<<currentTiddler>>/></$link>
+<div style="font-size: 12px; font-weight: normal">{{!!description}}</div>
+
+<$list filter="[all[current]tag[quote]]">{{!!title||$:/plugins/cls/mk/template/quote}}</$list>
+
+<$reveal text="" type="nomatch" default={{!!event}}><div class=events><br/>
+''This event occurred during:''<br/>
+<$list filter={{!!event}}><$link to=<<currentTiddler>>><<currentTiddler>></$link><br/></$list></div></$reveal>
+<$set name="cevent" filter="[tag[event]contains:event{!!title}]" value="show" emptyValue="">
+
+<$reveal text=<<cevent>> type="match" default="show"><br/>
+<$details class=mk-timeline summary="These events occurred as part of this event" open="no">
+<<sequence-vertical filter:"[tag[event]contains:event{!!title}sort[title]]" class:info date:"date" footer:"place" limit:"250" template:"$:/plugins/cls/mk/template/timeline" dateformat:"YYYY-MM-DD">>
+</$details>
+
+</$reveal></$set>
+
+<div class="events" style="text-align:right"><$reveal text={{!!date}} default="" type=nomatch><b>{{!!date}}</b><br/></$reveal><$reveal type="nomatch" state="!!causeofdeath" text="">
+<div><div style="margin:0 0 0 40px">{{!!causeofdeath}}</div></div></$reveal>
+<$macrocall $name=showage eventdate={{!!date}} eventTitle={{!!title}} />
+<$set name=places value={{!!title}}><$list filter="[<currentTiddler>parentplaces[date],[clean]]" counter="counter"><$link to=<<currentTiddler>>><$reveal text={{!!name}} default="" type=match><$view field='title'/></$reveal><$reveal text={{!!name}} default="" type=nomatch><$view field='name'/></$reveal></$link><br/></$list></$set>
+<$macrocall $name=showplaceicons event={{!!title}} />
+<br/></div>
+<div class=events><$list filter="[tag[source]contains:event{!!title}] [is[current]tag[quote]get[source]enlist-input[]] +[sort[title]]" counter="counter"><$reveal text=<<counter>> default="1" type=match><br/><strong>Sources:</strong><br/></$reveal><$link to=<<currentTiddler>>><$view field='title'/></$link><br/>
+</$list></div>
+<div class=events>
+<$list filter="[all[current]tag[birth]]"><br/>
+<$set name=pchild value={{!!people}}>
+<$list filter=<<pchild>>><$list filter={{!!father}} variable=fn><$macrocall $name=ageof parent="father" p1={{!!title}} p2=<<fn>> table="no"/><br/></$list>
+<$list filter={{!!mother}} variable=fn><$macrocall $name=ageof parent="mother" p1={{!!title}} p2=<<fn>> table="no" /></$list>
+</$list></$set></$list></div>

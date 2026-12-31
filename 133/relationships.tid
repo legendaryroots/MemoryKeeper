@@ -1,0 +1,76 @@
+created: 20251129170410313
+tags: $:/tags/mk
+title: $:/plugins/cls/mk/relationships
+modified: 20260914131136292
+
+\define showparentheader()
+<table class="groupsheet"><tr style="border-width:0px; background:transparent">
+<td width=30% style="font-size: 12px; text-align:right"><br/><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /><br/><$list filter="[tag[birth]tag[event]contains:people{!!title}]">b. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="[tag[death]tag[event]contains:people{!!title}]"><br/>d. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview">{{||$:/core/ui/TiddlerIcon}}</span></center></div></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$macrocall $name=namesheet person=<<theSpouse>> /></span></center></div></td>
+<td style="font-size: 12px; width:30%"><$macrocall $name=gsheet person=<<theSpouse>> />
+</td></tr></table>
+\end
+
+<$set name="ospouse" value={{!!title}} >
+<div class=events style="color: red !important;"><$set name=ot value={{!!title}}><$list filter={{!!spouse}} variable=slist>
+<$list filter="[tag[person]field:title<slist>!contains:spouse{!!title}sort[title]]"><$macrocall $name=showno spouse={{!!title}}/></$list><$set name=per filter="[tag[person]search:title<slist>!has[draft.of]sort[title]]">
+<$reveal text="" default=<<per>> type=match><$macrocall $name=nospouse spouse=<<slist>>/></$reveal></$set></$list></$set></div></$set>
+<div style = "display:block; clear:both; page-break-before:page;"></div>
+<hr/>
+<div class="events"><$list filter="[tag[person]contains:father{!!title}get[mother]enlist-input[]] [tag[person]contains:mother{!!title}get[father]enlist-input[]] [tag[person]contains:spouse{!!title}] [tag[event]tag[marriage]contains:people{!!title}sort[date]get[people]enlist-input[]unique[]] -[{!!title}] +[unique[]]" variable=theSpouse><div style="display:block; clear:both; page-break-after:always;"></div>
+<center><h3>Biological Family Group Sheet</h3></center>
+<br/>
+<table class="groupsheet"><tr style="border-width:0px; background:transparent">
+<td width=30% style="font-size: 12px; text-align:right"><br/><$macrocall $name="getName" caption={{!!caption}} title={{!!title}} /><br/><$list filter="[tag[birth]tag[event]contains:people{!!title}]">b. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list><$list filter="[tag[death]tag[event]contains:people{!!title}]"><br/>d. <$view field='date'/><$list filter={{!!place}}><br/>{{!!title}}</$list></$list></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview">{{||$:/core/ui/TiddlerIcon}}</span></center></div></td>
+<td width=20%><div style="max-height:150px; overflow:hidden"><center><span class="groupview"><$macrocall $name=namesheet person=<<theSpouse>> /></span></center></div></td>
+<td style="font-size: 12px; width:30%"><$macrocall $name=gsheet person=<<theSpouse>> />
+</td></tr></table>
+<center><$macrocall $name="showsheetmarriage" mspouse={{!!title}} ospouse=<<theSpouse>> /></center><br/>
+
+<$set name="children" filter="[tag[person]contains:father{!!title}contains:mother<theSpouse>]" value="show" emptyValue="">
+<$reveal text=<<children>> type="match" default="show">
+<h3>Children</h3>
+<div class="events riz" style="overflow-x:auto"><table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Birth order</th><th>Name</th><th>Birth</th><th>Death</th><th>Age</th><th>Spouse(s)</th><th>Marriage date</th></tr><$list filter="[tag[person]contains:father{!!title}contains:mother<theSpouse>nsort[birthorder]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$view field='birthorder'/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$macrocall $name=displayage showage={{!!showage}} /></td><td><$list filter={{!!spouse}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+
+<td><$set name=p1 value={{!!title}}><$list filter={{!!spouse}}>
+<$list filter="[tag[marriage]contains:people{!!title}contains:people<p1>]" emptyMessage="<br/>">{{!!date}}<br/></$list></$list></$set></td>
+
+</tr>
+</$list></table></div></$reveal></$set>
+<$set name="children" filter="[tag[person]contains:mother{!!title}contains:father<theSpouse>]" value="show" emptyValue="">
+<$reveal text=<<children>> type="match" default="show">
+<h3>Children</h3>
+<div class="events riz" style="overflow-x:auto"><table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Birth order</th><th>Name</th><th>Birth</th><th>Death</th><th>Age</th><th>Spouse(s)</th><th>Marriage date</th></tr><$list filter="[tag[person]contains:mother{!!title}contains:father<theSpouse>nsort[birthorder]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$view field='birthorder'/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$macrocall $name=displayage showage={{!!showage}} /></td><td><$list filter={{!!spouse}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+
+<td><$set name=p1 value={{!!title}}><$list filter={{!!spouse}}>
+<$list filter="[tag[marriage]contains:people{!!title}contains:people<p1>]" emptyMessage="<br/>">{{!!date}}<br/></$list></$list></$set></td>
+
+</tr>
+</$list></table></div></$reveal></$set>
+</$list>
+
+<br/>
+<$set name="children" filter="[tag[person]contains:father{!!title}!has:field[mother]]" value="show" emptyValue="">
+<$reveal text=<<children>> type="match" default="show">
+<<showparentheader>>
+<h3>Children</h3>
+<div class="events riz" style="overflow-x:auto"><table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Birth order</th><th>Name</th><th>Birth</th><th>Death</th><th>Age</th><th>Mother</th><th>Spouse(s)</th></tr><$list filter="[tag[person]contains:father{!!title}!has:field[mother]nsort[birthorder]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$view field='birthorder'/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$macrocall $name=displayage showage={{!!showage}} /></td><td><$list filter={{!!mother}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></$list></td>
+<td><$list filter={{!!spouse}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+</tr>
+</$list></table></div></$reveal></$set>
+<$set name="children" filter="[tag[person]contains:mother{!!title}!has:field[father]]" value="show" emptyValue="">
+<$reveal text=<<children>> type="match" default="show">
+<<showparentheader>>
+<h3>Children</h3>
+<div class="events riz" style="overflow-x:auto"><table class="cls" style="width:100%"><tr><th style="width:20px"></th><th>Birth order</th><th>Name</th><th>Birth</th><th>Death</th><th>Age</th><th>Father</th><th>Spouse(s)</th></tr><$list filter="[tag[person]contains:mother{!!title}!has:field[father]nsort[birthorder]]">
+<tr><td><$macrocall $name=showsearchicon icon={{!!icon}}/></td><td><$view field='birthorder'/></td><td><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></td><td><$list filter="[tag[birth]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$list filter="[tag[death]tag[event]contains:people{!!title}]"><$view field='date'/></$list></td><td><$macrocall $name=displayage showage={{!!showage}} /></td><td><$list filter={{!!father}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link></$list></td>
+
+<td><$list filter={{!!spouse}}><$link to=<<currentTiddler>>><$macrocall $name=getName caption={{!!caption}} title={{!!title}}/></$link><br/></$list></td>
+
+</tr>
+</$list></table></div></$reveal></$set>
